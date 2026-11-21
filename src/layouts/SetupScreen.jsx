@@ -40,7 +40,7 @@ export default function SetupScreen({ goNext, onSkip }) {
   return (
     <div 
       className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Text','SF_Pro_Display','Segoe_UI',Helvetica,Arial,sans-serif]"
-      style={{ backgroundImage: "url('/icons/hello.png')" }}
+      style={{ backgroundImage: "url('/icons/hello.webp')" }}
     >
       {/* Background Blur Overlay */}
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/10 z-0" />
