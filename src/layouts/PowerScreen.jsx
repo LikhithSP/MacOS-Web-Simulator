@@ -58,7 +58,7 @@ export default function PowerScreen({ goNext, autoBoot = false }) {
   return (
     <div
       className="w-screen h-screen flex flex-col items-center justify-center overflow-hidden bg-cover bg-center bg-black relative"
-      style={{ backgroundImage: !bootStarted ? "url('/icons/hello.png')" : "none" }}
+      style={{ backgroundImage: !bootStarted ? "url('/icons/hello.webp')" : "none" }}
     >
       <AnimatePresence mode="wait">
         {!bootStarted ? (
