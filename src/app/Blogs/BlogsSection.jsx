@@ -104,8 +104,8 @@ const defaultNotes = [
     date: "6/9/26",
     pinned: true,
     folder: "notes",
-    thumbnail: "/images/macos27.png",
-    images: ["/images/macos27.png"],
+    thumbnail: "/images/macos27.webp",
+    images: ["/images/macos27.webp"],
     updatedAt: "2026-06-09T10:00:00Z"
   }
 ];
@@ -116,7 +116,14 @@ export default function Blogs({ windowId }) {
   const [notes, setNotes] = useState(() => {
     const saved = localStorage.getItem("os_notes");
     const parsed = saved ? JSON.parse(saved) : defaultNotes;
-    const filtered = parsed.filter(n => n.id > 8);
+    const migrated = parsed.map((n) => ({
+      ...n,
+      thumbnail: n.thumbnail === "/images/macos27.png" ? "/images/macos27.webp" : n.thumbnail,
+      images: Array.isArray(n.images)
+        ? n.images.map((img) => (img === "/images/macos27.png" ? "/images/macos27.webp" : img))
+        : n.images,
+    }));
+    const filtered = migrated.filter(n => n.id > 8);
     if (!filtered.some(n => n.id === 10)) {
       return [defaultNotes[0], ...filtered];
     }
