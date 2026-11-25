@@ -18,27 +18,9 @@ import {
 } from "react-icons/fi";
 import { BsSortDown, BsSortUp, BsGrid3X3, BsLayers } from "react-icons/bs";
 import { useAppStore } from "../store/Appstore";
+import { WALLPAPERS, DEFAULT_WALLPAPER } from "../constants/wallpapers";
 
-const wallpaperModules = import.meta.glob("/public/Wallpaper/*.{jpg,jpeg,png,gif,webp}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-
-const getWallpaperName = (path) => {
-  const fileName = path.split("/").pop().split("?")[0].split(".")[0];
-  return fileName.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-};
-
-const galleryWallpapers = Object.keys(wallpaperModules)
-  .map((path) => ({
-    id: path,
-    name: getWallpaperName(path),
-    src: path.replace("/public", ""),
-  }))
-  .sort((a, b) => a.name.localeCompare(b.name));
-
-const wallpapers = [...galleryWallpapers];
+const wallpapers = WALLPAPERS;
 
 export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard, onPaste }) {
   const menuRef = useRef(null);
@@ -104,24 +86,6 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
     }
     preloadedWallpapers.current.add(src);
   };
-
-  const preloadAllWallpapers = () => {
-    wallpapers.forEach((wp) => preloadWallpaper(wp.src));
-  };
-
-  useEffect(() => {
-    const runPreload = () => preloadAllWallpapers();
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(runPreload, { timeout: 500 });
-    } else {
-      setTimeout(runPreload, 0);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!showWallpaperPicker) return;
-    preloadAllWallpapers();
-  }, [showWallpaperPicker]);
 
   const handleRefresh = () => {
     window.location.reload();
@@ -481,16 +445,21 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
                   <button
                     key={wp.id}
                     onClick={() => handleChangeWallpaper(wp)}
+                    onMouseEnter={() => preloadWallpaper(wp.src)}
                     className="group relative aspect-video rounded-lg overflow-hidden border-2 border-transparent hover:border-blue-500 hover:scale-[1.02] active:scale-95 transition-all duration-200 ease-out cursor-pointer transform-gpu will-change-transform shadow-sm hover:shadow-md"
                   >
                     <img
-                      src={wp.src}
+                      src={wp.thumb}
                       alt={wp.name}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover transform-gpu"
                       onError={(e) => {
-                        e.target.src = "./bg.png";
+                        if (e.currentTarget.src !== wp.src) {
+                          e.currentTarget.src = wp.src;
+                        } else {
+                          e.currentTarget.src = DEFAULT_WALLPAPER;
+                        }
                       }}
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200" />
