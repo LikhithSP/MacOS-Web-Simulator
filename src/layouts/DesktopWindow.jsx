@@ -6,9 +6,11 @@ import TopBar from "../components/TopBar";
 import ContextMenu from "../components/ContextMenu";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiFolder, FiFile } from "react-icons/fi";
-import Finder from "../app/Finder";
-import TextEdit from "../app/TextEdit";
-import PDFViewer from "../app/PDFViewer";
+import {
+  LazyFinder as Finder,
+  LazyTextEdit as TextEdit,
+  LazyPDFViewer as PDFViewer,
+} from "../app/lazyApps.js";
 import CalendarWidget from "../components/widgets/CalendarWidget";
 import WeatherWidget from "../components/widgets/WeatherWidget";
 import PhotoWidget from "../components/widgets/PhotoWidget";
@@ -26,13 +28,14 @@ import GlassWideRemindersWidget from "../components/widgets/GlassWideRemindersWi
 import GlassActivityWidget from "../components/widgets/GlassActivityWidget";
 import GlassStocksWidget from "../components/widgets/GlassStocksWidget";
 import { FiX } from "react-icons/fi";
+import { normalizeWallpaperPath } from "../constants/wallpapers";
 
 export default function Desktop({ setStage, isLocked = false }) {
   const windows = useAppStore((s) => s.windows);
   const openApp = useAppStore((s) => s.openApp);
   const isDarkMode = useAppStore((s) => s.isDarkMode);
   const [wallpaper, setWallpaper] = useState(() => {
-    return localStorage.getItem("desktop_wallpaper") || "/Wallpaper/GoldenGate_6k.png";
+    return normalizeWallpaperPath(localStorage.getItem("desktop_wallpaper"));
   });
   const [contextMenu, setContextMenu] = useState(null);
   const [desktopFolders, setDesktopFolders] = useState(() => {
@@ -90,7 +93,7 @@ export default function Desktop({ setStage, isLocked = false }) {
     // Listen for wallpaper changes from Gallery
     const handleWallpaperChange = (e) => {
       const newWallpaper = e?.detail || localStorage.getItem("desktop_wallpaper");
-      if (newWallpaper) setWallpaper(newWallpaper);
+      if (newWallpaper) setWallpaper(normalizeWallpaperPath(newWallpaper));
     };
 
     // Listen for folder creation
@@ -173,7 +176,7 @@ export default function Desktop({ setStage, isLocked = false }) {
     // Also listen for storage events (for cross-tab support)
     window.addEventListener('storage', (e) => {
       if (e.key === 'desktop_wallpaper' && e.newValue) {
-        setWallpaper(e.newValue);
+        setWallpaper(normalizeWallpaperPath(e.newValue));
       }
     });
     
