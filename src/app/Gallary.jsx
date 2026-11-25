@@ -36,15 +36,9 @@ import {
   BsLayers
 } from "react-icons/bs";
 import { getDepthPreset } from "../constants/depthWallpapers";
+import { WALLPAPERS, getWallpaperThumb, normalizeWallpaperPath } from "../constants/wallpapers";
 
-// Dynamically import all images from the Wallpaper folder
-const wallpaperModules = import.meta.glob('/public/Wallpaper/*.{jpg,jpeg,png,gif,webp}', { eager: true, query: '?url', import: 'default' });
-
-const getWallpaperImages = () => {
-  return Object.keys(wallpaperModules).map(path => path.replace('/public', ''));
-};
-
-const IMAGES = getWallpaperImages();
+const IMAGES = WALLPAPERS.map((wp) => wp.src);
 
 // macOS Sidebar Toggle Icon
 const SidebarToggleIcon = () => (
@@ -80,11 +74,17 @@ export default function MacGallery({ windowId }) {
   const [activeTab, setActiveTab] = useState("library");
   const [favorites, setFavorites] = useState(() => {
     const saved = localStorage.getItem("photo_favorites");
-    return saved ? JSON.parse(saved) : [];
+    return saved ? JSON.parse(saved).map(normalizeWallpaperPath) : [];
   });
   const [downloads, setDownloads] = useState(() => {
     const saved = localStorage.getItem("os_downloads");
-    return saved ? JSON.parse(saved) : [];
+    return saved
+      ? JSON.parse(saved).map((item) =>
+          item?.type === "image" && item?.url
+            ? { ...item, url: normalizeWallpaperPath(item.url) }
+            : item
+        )
+      : [];
   });
   const [zoomLevel, setZoomLevel] = useState(3); // 1 to 5
   const [lightboxZoom, setLightboxZoom] = useState(1);
@@ -99,7 +99,8 @@ export default function MacGallery({ windowId }) {
   // Synchronize temporary depth mode state when popover is opened
   useEffect(() => {
     if (showLockScreenOptions) {
-      const isCurrentWallpaper = localStorage.getItem("lockscreen_wallpaper") === selected;
+      const currentLockscreen = normalizeWallpaperPath(localStorage.getItem("lockscreen_wallpaper"));
+      const isCurrentWallpaper = currentLockscreen === selected;
       const currentDepth = localStorage.getItem("lockscreen_depth_effect") === "true";
       setTempDepthMode(isCurrentWallpaper ? currentDepth : false);
     }
@@ -132,7 +133,11 @@ export default function MacGallery({ windowId }) {
       const saved = localStorage.getItem("os_downloads");
       if (saved) {
         const parsed = JSON.parse(saved);
-        setDownloads(parsed.filter(f => f.type === 'image'));
+        setDownloads(
+          parsed
+            .filter(f => f.type === 'image')
+            .map(f => ({ ...f, url: normalizeWallpaperPath(f.url) }))
+        );
       }
     };
 
@@ -549,7 +554,7 @@ export default function MacGallery({ windowId }) {
                   onClick={() => openImage(img, i)}
                 >
                   <img
-                    src={img}
+                    src={getWallpaperThumb(img)}
                     alt={`Photo ${i + 1}`}
                     loading="lazy"
                     decoding="async"
