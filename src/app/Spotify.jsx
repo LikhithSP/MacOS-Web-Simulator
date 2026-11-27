@@ -112,6 +112,7 @@ export default function MusicApp({ windowId }) {
       <audio 
         ref={audioRef} 
         src={currentSong.src} 
+        preload="none"
         onEnded={() => {
           // Auto advance to next song using store's nextTrack()
           const nextIndex = (currentSongIndex + 1) % songs.length;
