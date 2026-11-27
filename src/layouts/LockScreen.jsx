@@ -5,6 +5,7 @@ import { FiShuffle } from "react-icons/fi";
 import { BsFillPlayFill, BsFillPauseFill, BsFillSkipForwardFill, BsFillSkipBackwardFill } from "react-icons/bs";
 import { GlassSurface } from "../components/ui/glass-surface";
 import LockScreenWidgetLayer from "../components/widgets/LockScreenWidgetLayer";
+import { normalizeWallpaperPath } from "../constants/wallpapers";
 
 // macOS Style Signal Bars Icon
 const MacSignalIcon = () => (
@@ -65,7 +66,7 @@ export default function LockScreen({ goNext, isLocked }) {
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [time, setTime] = useState(new Date());
   const [lockscreenWallpaper, setLockscreenWallpaper] = useState(() => {
-    return localStorage.getItem("lockscreen_wallpaper") || "/Wallpaper/GoldenGate_6k.png";
+    return normalizeWallpaperPath(localStorage.getItem("lockscreen_wallpaper"));
   });
   const [depthEnabled, setDepthEnabled] = useState(() => {
     return localStorage.getItem("lockscreen_depth_effect") === "true";
@@ -155,12 +156,12 @@ export default function LockScreen({ goNext, isLocked }) {
   // Preload the lockscreen wallpaper image for faster boot
   useEffect(() => {
     const img = new Image();
-    img.src = localStorage.getItem("lockscreen_wallpaper") || "/Wallpaper/GoldenGate_6k.png";
+    img.src = normalizeWallpaperPath(localStorage.getItem("lockscreen_wallpaper"));
   }, []);
 
   useEffect(() => {
     const savedWallpaper = localStorage.getItem("lockscreen_wallpaper");
-    if (savedWallpaper) setLockscreenWallpaper(savedWallpaper);
+    if (savedWallpaper) setLockscreenWallpaper(normalizeWallpaperPath(savedWallpaper));
   }, []);
 
   // Listen for depth effect setting changes
@@ -168,7 +169,7 @@ export default function LockScreen({ goNext, isLocked }) {
     const handleDepthChange = () => {
       // Also refresh the wallpaper since it may have changed together with depth settings
       const savedWallpaper = localStorage.getItem("lockscreen_wallpaper");
-      if (savedWallpaper) setLockscreenWallpaper(savedWallpaper);
+      if (savedWallpaper) setLockscreenWallpaper(normalizeWallpaperPath(savedWallpaper));
       setDepthEnabled(localStorage.getItem("lockscreen_depth_effect") === "true");
       setDepthSubjectTop(parseInt(localStorage.getItem("lockscreen_depth_subject_top") || "30", 10));
       setDepthForeground(localStorage.getItem("lockscreen_depth_foreground") || "");
