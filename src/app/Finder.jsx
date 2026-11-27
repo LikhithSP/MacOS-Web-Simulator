@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAppStore } from "../store/Appstore.js";
-import TextEdit from "./TextEdit";
-import PDFViewer from "./PDFViewer";
-import { Safari } from "./Safari";
-import Spotify from "./Spotify";
-import Settings from "./Settings";
-import MacGallery from "./Gallary";
-import Blogs from "./Blogs/BlogsSection.jsx";
+import {
+  LazyTextEdit as TextEdit,
+  LazyPDFViewer as PDFViewer,
+  LazySafari as Safari,
+  LazySpotify as Spotify,
+  LazySettings as Settings,
+  LazyMacGallery as MacGallery,
+  LazyBlogs as Blogs,
+} from "./lazyApps.js";
 import {
   Clock,
   Users,
@@ -810,7 +812,7 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
   const handleCreateFile = () => {
     showCustomPrompt("file", "New File", "untitled.txt", (fileName) => {
       if (!fileName) return;
-      const isImage = fileName.endsWith(".jpeg") || fileName.endsWith(".jpg") || fileName.endsWith(".png");
+      const isImage = fileName.endsWith(".jpeg") || fileName.endsWith(".jpg") || fileName.endsWith(".png") || fileName.endsWith(".webp");
       const newFile = {
         id: `file_${Date.now()}`,
         name: fileName,
