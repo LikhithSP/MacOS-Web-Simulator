@@ -1,21 +1,23 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useAppStore } from "../store/Appstore.js";
-import { Safari } from "../app/Safari";
-import Spotify from "../app/Spotify";
-import Settings from "../app/Settings";
-import MacGallery from "../app/Gallary";
-import ContactsApp from "../app/Contacts";
-import Blogs from "../app/Blogs/BlogsSection.jsx";
-import Finder from "../app/Finder";
-import Trash from "../app/Trash";
-import Launchpad from "../app/Launchpad";
-import Messages from "../app/Messages";
-import Mail from "../app/Mail";
-import Maps from "../app/Maps";
-import FaceTime from "../app/FaceTime";
-import PhoneApp from "../app/Phone";
-import CalendarApp from "../app/Calendar";
-import RemindersApp from "../app/Reminders";
+import {
+  LazySafari as Safari,
+  LazySpotify as Spotify,
+  LazySettings as Settings,
+  LazyMacGallery as MacGallery,
+  LazyContactsApp as ContactsApp,
+  LazyBlogs as Blogs,
+  LazyFinder as Finder,
+  LazyTrash as Trash,
+  LazyLaunchpad as Launchpad,
+  LazyMessages as Messages,
+  LazyMail as Mail,
+  LazyMaps as Maps,
+  LazyFaceTime as FaceTime,
+  LazyPhoneApp as PhoneApp,
+  LazyCalendarApp as CalendarApp,
+  LazyRemindersApp as RemindersApp,
+} from "../app/lazyApps.js";
 
 import { GlassSurface } from "./ui/glass-surface";
 

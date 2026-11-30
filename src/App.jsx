@@ -1,14 +1,15 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import PowerScreen from "./layouts/PowerScreen";
-import LockScreen from "./layouts/LockScreen";
-import SetupScreen from "./layouts/SetupScreen";
-import RegionScreen from "./layouts/RegionScreen";
-import WrittenScreen from "./layouts/WrittenScreen";
-import TimezoneScreen from "./layouts/TimezoneScreen";
-import DataPrivacyScreen from "./layouts/DataPrivacyScreen";
-import CreateAccountScreen from "./layouts/CreateAccountScreen";
-import Desktop from "./layouts/DesktopWindow";
 import { useAppStore } from "./store/Appstore";
+
+const LockScreen = lazy(() => import("./layouts/LockScreen"));
+const SetupScreen = lazy(() => import("./layouts/SetupScreen"));
+const RegionScreen = lazy(() => import("./layouts/RegionScreen"));
+const WrittenScreen = lazy(() => import("./layouts/WrittenScreen"));
+const TimezoneScreen = lazy(() => import("./layouts/TimezoneScreen"));
+const DataPrivacyScreen = lazy(() => import("./layouts/DataPrivacyScreen"));
+const CreateAccountScreen = lazy(() => import("./layouts/CreateAccountScreen"));
+const Desktop = lazy(() => import("./layouts/DesktopWindow"));
 
 const INACTIVITY_TIMEOUT = 60 * 1000; // 1 minute in milliseconds
 
@@ -151,7 +152,8 @@ export default function App() {
 
   return (
       <div className="relative w-screen h-screen overflow-hidden bg-black">
-        {stage === "power" && <PowerScreen goNext={() => {
+        <Suspense fallback={<div className="w-screen h-screen bg-black" />}>
+          {stage === "power" && <PowerScreen goNext={() => {
           const setupCompleted = localStorage.getItem("setup_completed") === "true";
           if (setupCompleted) {
             setStage("lock");
@@ -211,17 +213,18 @@ export default function App() {
       )}
       
       {/* Lock screen slides up to reveal desktop */}
-      {(stage === "lock" || stage === "desktop") && (
-        <div 
-          className="absolute inset-0 z-50"
-          style={{
-            visibility: stage === "lock" ? "visible" : "hidden",
-            pointerEvents: stage === "lock" ? "auto" : "none"
-          }}
-        >
-          <LockScreen goNext={() => setStage("desktop")} isLocked={stage === "lock"} />
-        </div>
-      )}
+        {stage === "lock" || stage === "desktop" ? (
+          <div 
+            className="absolute inset-0 z-50"
+            style={{
+              visibility: stage === "lock" ? "visible" : "hidden",
+              pointerEvents: stage === "lock" ? "auto" : "none"
+            }}
+          >
+            <LockScreen goNext={() => setStage("desktop")} isLocked={stage === "lock"} />
+          </div>
+        ) : null}
+        </Suspense>
     </div>
   );
 }
