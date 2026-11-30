@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, Suspense } from "react";
 import { Rnd } from "react-rnd";
 import { useAppStore } from "../store/Appstore.js";
 import { AnimatePresence, motion } from "framer-motion";
@@ -259,7 +259,9 @@ export default function AppWindow({ window: win }) {
  
               {/* App Content */}
               <div className={`flex-1 overflow-hidden flex flex-col ${win.appId === "Photos" || win.appId === "Music" || win.appId === "Safari" || win.appId === "Notes" || win.appId === "Finder" || win.appId === "TextEdit" || win.appId === "PDFViewer" || win.appId === "Trash" || win.appId === "Launchpad" || win.appId === "Messages" || win.appId === "Calendar" ? "" : "text-white bg-black/20"}`}>
-                {React.cloneElement(win.component, { windowId: win.id, maximized: win.maximized, isDragging, isResizing })}
+                <Suspense fallback={<div className="flex-1 flex items-center justify-center text-xs text-gray-400">Loading...</div>}>
+                  {React.cloneElement(win.component, { windowId: win.id, maximized: win.maximized, isDragging, isResizing })}
+                </Suspense>
               </div>
             </motion.div>
           )}
