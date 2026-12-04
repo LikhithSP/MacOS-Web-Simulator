@@ -25,59 +25,7 @@ import {
   BsPaperclip, 
   BsCheck2Square 
 } from "react-icons/bs";
-import { useAppStore } from "../../store/Appstore";
-
-// Traffic lights inside the Notes sidebar (for default mac style top bar layout)
-const TrafficLights = ({ windowId }) => {
-  const close = useAppStore((s) => s.closeApp);
-  const minimize = useAppStore((s) => s.minimizeApp);
-  const toggleMaximize = useAppStore((s) => s.toggleMaximize);
-  const windows = useAppStore((s) => s.windows);
-  const win = windows.find(w => w.id === windowId);
-  const maximized = win ? win.maximized : false;
-
-  return (
-    <div className="flex items-center gap-2 group mr-4">
-      <div
-        className="w-3 h-3 bg-[#ff5f57] rounded-full cursor-pointer flex items-center justify-center hover:bg-[#ff4136] transition-all duration-150 shadow-sm"
-        onClick={() => close(windowId)}
-        title="Close"
-      >
-        <svg className="w-1.5 h-1.5 text-[#820005] opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 10 10">
-          <path d="M1 1L9 9M9 1L1 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div
-        className="w-3 h-3 bg-[#febc2e] rounded-full cursor-pointer flex items-center justify-center hover:bg-[#ff9500] transition-all duration-150 shadow-sm"
-        onClick={() => minimize(windowId)}
-        title="Minimize"
-      >
-        <svg className="w-1.5 h-1.5 text-[#9a6400] opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 10 10">
-          <path d="M1 5H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div
-        className="w-3 h-3 bg-[#28c840] rounded-full cursor-pointer flex items-center justify-center hover:bg-[#1aab29] transition-all duration-150 shadow-sm"
-        onClick={() => toggleMaximize(windowId)}
-        title={maximized ? "Restore" : "Maximize"}
-      >
-        <svg className="w-1.5 h-1.5 text-[#006500] opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 10 10">
-          {maximized ? (
-            <>
-              <rect x="1.5" y="3.5" width="5" height="5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M3.5 3.5V1.5H8.5V6.5H6.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            </>
-          ) : (
-            <>
-              <path d="M1 1L4 4M1 1V3.5M1 1H3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              <path d="M9 9L6 6M9 9V6.5M9 9H6.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-            </>
-          )}
-        </svg>
-      </div>
-    </div>
-  );
-};
+import TrafficLights from "../../components/TrafficLights";
 
 // macOS Sidebar Toggle Icon
 const SidebarToggleIcon = () => (
@@ -156,8 +104,8 @@ const defaultNotes = [
     date: "6/9/26",
     pinned: true,
     folder: "notes",
-    thumbnail: "/images/macos27.png",
-    images: ["/images/macos27.png"],
+    thumbnail: "/images/macos27.webp",
+    images: ["/images/macos27.webp"],
     updatedAt: "2026-06-09T10:00:00Z"
   }
 ];
@@ -168,7 +116,14 @@ export default function Blogs({ windowId }) {
   const [notes, setNotes] = useState(() => {
     const saved = localStorage.getItem("os_notes");
     const parsed = saved ? JSON.parse(saved) : defaultNotes;
-    const filtered = parsed.filter(n => n.id > 8);
+    const migrated = parsed.map((n) => ({
+      ...n,
+      thumbnail: n.thumbnail === "/images/macos27.png" ? "/images/macos27.webp" : n.thumbnail,
+      images: Array.isArray(n.images)
+        ? n.images.map((img) => (img === "/images/macos27.png" ? "/images/macos27.webp" : img))
+        : n.images,
+    }));
+    const filtered = migrated.filter(n => n.id > 8);
     if (!filtered.some(n => n.id === 10)) {
       return [defaultNotes[0], ...filtered];
     }
@@ -579,13 +534,16 @@ export default function Blogs({ windowId }) {
           {/* Left: Sidebar restore button (if sidebar closed) */}
           <div className="flex items-center gap-2">
             {!isSidebarOpen && (
-              <button
-                onClick={() => setIsSidebarOpen(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center border transition backdrop-blur-md border-black/5 bg-white/40 hover:bg-white/60 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 shadow-2xs mr-1"
-                title="Show Sidebar"
-              >
-                <SidebarToggleIcon />
-              </button>
+              <>
+                <TrafficLights windowId={windowId} />
+                <button
+                  onClick={() => setIsSidebarOpen(true)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center border transition backdrop-blur-md border-black/5 bg-white/40 hover:bg-white/60 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 shadow-2xs mr-1"
+                  title="Show Sidebar"
+                >
+                  <SidebarToggleIcon />
+                </button>
+              </>
             )}
             
             {/* Create New Note button */}

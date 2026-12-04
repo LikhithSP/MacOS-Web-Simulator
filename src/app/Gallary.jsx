@@ -36,15 +36,9 @@ import {
   BsLayers
 } from "react-icons/bs";
 import { getDepthPreset } from "../constants/depthWallpapers";
+import { WALLPAPERS, getWallpaperThumb, normalizeWallpaperPath } from "../constants/wallpapers";
 
-// Dynamically import all images from the Wallpaper folder
-const wallpaperModules = import.meta.glob('/public/Wallpaper/*.{jpg,jpeg,png,gif,webp}', { eager: true, query: '?url', import: 'default' });
-
-const getWallpaperImages = () => {
-  return Object.keys(wallpaperModules).map(path => path.replace('/public', ''));
-};
-
-const IMAGES = getWallpaperImages();
+const IMAGES = WALLPAPERS.map((wp) => wp.src);
 
 // macOS Sidebar Toggle Icon
 const SidebarToggleIcon = () => (
@@ -71,57 +65,7 @@ const RotateIcon = () => (
   </svg>
 );
 
-// Traffic lights inside the Photos sidebar
-const TrafficLights = ({ windowId }) => {
-  const close = useAppStore((s) => s.closeApp);
-  const minimize = useAppStore((s) => s.minimizeApp);
-  const toggleMaximize = useAppStore((s) => s.toggleMaximize);
-  const windows = useAppStore((s) => s.windows);
-  const win = windows.find(w => w.id === windowId);
-  const maximized = win ? win.maximized : false;
-
-  return (
-    <div className="flex items-center gap-2 group mr-4">
-      <div
-        className="w-3 h-3 bg-[#ff5f57] rounded-full cursor-pointer flex items-center justify-center hover:bg-[#ff4136] transition-all duration-150 shadow-sm"
-        onClick={() => close(windowId)}
-        title="Close"
-      >
-        <svg className="w-1.5 h-1.5 text-[#820005] opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 10 10">
-          <path d="M1 1L9 9M9 1L1 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div
-        className="w-3 h-3 bg-[#febc2e] rounded-full cursor-pointer flex items-center justify-center hover:bg-[#ff9500] transition-all duration-150 shadow-sm"
-        onClick={() => minimize(windowId)}
-        title="Minimize"
-      >
-        <svg className="w-1.5 h-1.5 text-[#9a6400] opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 10 10">
-          <path d="M1 5H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      </div>
-      <div
-        className="w-3 h-3 bg-[#28c840] rounded-full cursor-pointer flex items-center justify-center hover:bg-[#1aab29] transition-all duration-150 shadow-sm"
-        onClick={() => toggleMaximize(windowId)}
-        title={maximized ? "Restore" : "Maximize"}
-      >
-        <svg className="w-1.5 h-1.5 text-[#006500] opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 10 10">
-          {maximized ? (
-            <>
-              <rect x="1.5" y="3.5" width="5" height="5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M3.5 3.5V1.5H8.5V6.5H6.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            </>
-          ) : (
-            <>
-              <path d="M1 1L4 4M1 1V3.5M1 1H3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              <path d="M9 9L6 6M9 9V6.5M9 9H6.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-            </>
-          )}
-        </svg>
-      </div>
-    </div>
-  );
-};
+import TrafficLights from "../components/TrafficLights";
 
 export default function MacGallery({ windowId }) {
   const isDarkMode = useAppStore((s) => s.isDarkMode);
@@ -130,11 +74,17 @@ export default function MacGallery({ windowId }) {
   const [activeTab, setActiveTab] = useState("library");
   const [favorites, setFavorites] = useState(() => {
     const saved = localStorage.getItem("photo_favorites");
-    return saved ? JSON.parse(saved) : [];
+    return saved ? JSON.parse(saved).map(normalizeWallpaperPath) : [];
   });
   const [downloads, setDownloads] = useState(() => {
     const saved = localStorage.getItem("os_downloads");
-    return saved ? JSON.parse(saved) : [];
+    return saved
+      ? JSON.parse(saved).map((item) =>
+          item?.type === "image" && item?.url
+            ? { ...item, url: normalizeWallpaperPath(item.url) }
+            : item
+        )
+      : [];
   });
   const [zoomLevel, setZoomLevel] = useState(3); // 1 to 5
   const [lightboxZoom, setLightboxZoom] = useState(1);
@@ -149,7 +99,8 @@ export default function MacGallery({ windowId }) {
   // Synchronize temporary depth mode state when popover is opened
   useEffect(() => {
     if (showLockScreenOptions) {
-      const isCurrentWallpaper = localStorage.getItem("lockscreen_wallpaper") === selected;
+      const currentLockscreen = normalizeWallpaperPath(localStorage.getItem("lockscreen_wallpaper"));
+      const isCurrentWallpaper = currentLockscreen === selected;
       const currentDepth = localStorage.getItem("lockscreen_depth_effect") === "true";
       setTempDepthMode(isCurrentWallpaper ? currentDepth : false);
     }
@@ -182,7 +133,11 @@ export default function MacGallery({ windowId }) {
       const saved = localStorage.getItem("os_downloads");
       if (saved) {
         const parsed = JSON.parse(saved);
-        setDownloads(parsed.filter(f => f.type === 'image'));
+        setDownloads(
+          parsed
+            .filter(f => f.type === 'image')
+            .map(f => ({ ...f, url: normalizeWallpaperPath(f.url) }))
+        );
       }
     };
 
@@ -471,13 +426,16 @@ export default function MacGallery({ windowId }) {
           {/* Toolbar Left: Title & Subtitle */}
           <div className="flex items-center gap-3">
             {!isSidebarOpen && (
-              <button
-                onClick={() => setIsSidebarOpen(true)}
-                className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors mr-1"
-                title="Show Sidebar"
-              >
-                <SidebarToggleIcon />
-              </button>
+              <>
+                <TrafficLights windowId={windowId} />
+                <button
+                  onClick={() => setIsSidebarOpen(true)}
+                  className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors mr-1"
+                  title="Show Sidebar"
+                >
+                  <SidebarToggleIcon />
+                </button>
+              </>
             )}
             <div className="flex flex-col items-start justify-center gap-0.5 leading-tight">
               <span className={`text-[18px] font-bold capitalize ${isDarkMode ? "text-white" : "text-gray-800"}`}>
@@ -596,7 +554,7 @@ export default function MacGallery({ windowId }) {
                   onClick={() => openImage(img, i)}
                 >
                   <img
-                    src={img}
+                    src={getWallpaperThumb(img)}
                     alt={`Photo ${i + 1}`}
                     loading="lazy"
                     decoding="async"

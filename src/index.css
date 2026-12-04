@@ -23,11 +23,13 @@
   opacity: 1 !important;
 }
 
-/* Hide scrollbar for widget gallery */
-.hide-scrollbar::-webkit-scrollbar {
+/* Hide scrollbar for widget gallery & dock */
+.hide-scrollbar::-webkit-scrollbar,
+.dock-scrollbar::-webkit-scrollbar {
   display: none;
 }
-.hide-scrollbar {
+.hide-scrollbar,
+.dock-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
@@ -78,17 +80,66 @@
   background: rgba(255, 255, 255, 0.4);
 }
 
-/* macOS Style Cursor */
-* {
-  cursor: default;
+/* Ensure interactive buttons and traffic lights are always clickable and touchable */
+button, [role="button"], .cursor-pointer, svg {
+  user-select: auto;
+  -webkit-user-select: auto;
+  touch-action: manipulation;
 }
 
-a, button, [role="button"], input[type="submit"], input[type="button"], 
-.cursor-pointer, [onclick], label[for], select, summary {
-  cursor: pointer;
+/* Global Traffic Light Mobile & Touch Responsiveness */
+.traffic-lights-container,
+.group\/traffic,
+.group\/editor-traffic,
+.group\/pdf-traffic,
+.group\/trash-traffic {
+  pointer-events: auto !important;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* On mobile, tablet and touch screens (including horizontal/landscape orientation), traffic light glyphs stay visible and touch targets are easy to tap */
+@media (hover: none) and (pointer: coarse), (max-width: 1024px), (max-height: 600px) and (orientation: landscape) {
+  .traffic-light-btn,
+  .group .cursor-pointer.rounded-full,
+  .group\/editor-traffic .cursor-pointer.rounded-full,
+  .group\/pdf-traffic .cursor-pointer.rounded-full,
+  .group\/trash-traffic .cursor-pointer.rounded-full {
+    min-width: 14px;
+    min-height: 14px;
+    position: relative;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+
+  /* Expand tap area invisibly around small dots for seamless tapping */
+  .traffic-light-btn::after,
+  .group .cursor-pointer.rounded-full::after,
+  .group\/editor-traffic .cursor-pointer.rounded-full::after,
+  .group\/pdf-traffic .cursor-pointer.rounded-full::after,
+  .group\/trash-traffic .cursor-pointer.rounded-full::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+  }
+
+  /* Make close, minimize, maximize icons visible by default on mobile/tablet touch screens */
+  .traffic-light-btn svg,
+  .group .cursor-pointer.rounded-full svg,
+  .group\/editor-traffic svg,
+  .group\/pdf-traffic svg,
+  .group\/trash-traffic svg {
+    opacity: 0.85 !important;
+  }
 }
 
 input[type="text"], input[type="password"], input[type="email"], 
+
 input[type="number"], input[type="search"], input[type="url"], 
 input[type="tel"], textarea, [contenteditable="true"] {
   cursor: text;
@@ -97,6 +148,55 @@ input[type="tel"], textarea, [contenteditable="true"] {
 /* Smooth cursor transitions */
 html {
   scroll-behavior: smooth;
+}
+
+/* Shared motion defaults keep frequent interactions responsive while allowing a soft settle. */
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-smooth {
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+button,
+[role="button"],
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+[role="button"],
+a {
+  transition-timing-function: var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Translucent type treatment used by the lock-screen clock without adding a panel behind it. */
+.lock-glass-type {
+  color: rgba(255, 255, 255, 0.78);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.72) 48%, rgba(255, 255, 255, 0.34) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.35px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.24), 0 3px 12px rgba(0, 0, 0, 0.18);
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.12));
 }
 
 @keyframes pulse-slow {

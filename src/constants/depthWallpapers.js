@@ -9,73 +9,75 @@
  * Higher values = subject stays lower (less overlap).
  */
 
+import { normalizeWallpaperPath } from "./wallpapers";
+
 export const depthPresets = {
-  "/Wallpaper/big-sur-mountains-night-dark-macos-big-sur-stock-california-6016x6016-1493.jpg": {
+  "/Wallpaper/big-sur-mountains-night-dark-macos-big-sur-stock-california-6016x6016-1493.webp": {
     name: "Big Sur Mountains Night",
     subjectTop: 26,
     suitable: true,
   },
-  "/Wallpaper/macos-big-sur-stock-night-lone-tree-sedimentary-rocks-6016x6016-3776.jpg": {
+  "/Wallpaper/macos-big-sur-stock-night-lone-tree-sedimentary-rocks-6016x6016-3776.webp": {
     name: "Big Sur Lone Tree",
     subjectTop: 30,
     suitable: true,
   },
-  "/Wallpaper/11-0-Big-Sur-Day-6k.jpg": {
+  "/Wallpaper/11-0-Big-Sur-Day-6k.webp": {
     name: "Big Sur Day",
     subjectTop: 28,
     suitable: true,
   },
-  "/Wallpaper/GoldenGate_6k.png": {
+  "/Wallpaper/GoldenGate_6k.webp": {
     name: "Golden Gate",
     subjectTop: 34,
     suitable: true,
   },
-  "/Wallpaper/Golden_Dark_6k.png": {
+  "/Wallpaper/Golden_Dark_6k.webp": {
     name: "Golden Gate Dark",
     subjectTop: 34,
     suitable: true,
   },
-  "/Wallpaper/golden-gate-bridge-san-francicso-lg.jpg": {
+  "/Wallpaper/golden-gate-bridge-san-francicso-lg.webp": {
     name: "Golden Gate Bridge",
     subjectTop: 36,
     suitable: true,
   },
-  "/Wallpaper/13-Ventura-Light.jpg": {
+  "/Wallpaper/13-Ventura-Light.webp": {
     name: "Ventura Light",
     subjectTop: 30,
     suitable: true,
   },
-  "/Wallpaper/macOS-Catalina-Dark-Mode.jpg": {
+  "/Wallpaper/macOS-Catalina-Dark-Mode.webp": {
     name: "Catalina Dark",
     subjectTop: 32,
     suitable: true,
   },
-  "/Wallpaper/26-Tahoe-Beach-Dawn-thumb.jpeg": {
+  "/Wallpaper/26-Tahoe-Beach-Dawn-thumb.webp": {
     name: "Tahoe Beach Dawn",
     subjectTop: 35,
     suitable: true,
   },
-  "/Wallpaper/26-Tahoe-Light-6K-thumb.jpeg": {
+  "/Wallpaper/26-Tahoe-Light-6K-thumb.webp": {
     name: "Tahoe Light",
     subjectTop: 32,
     suitable: true,
   },
-  "/Wallpaper/chris-brignola-n7n-nkadHRM-unsplash.jpg": {
+  "/Wallpaper/chris-brignola-n7n-nkadHRM-unsplash.webp": {
     name: "Mountain Landscape",
     subjectTop: 28,
     suitable: true,
   },
-  "/Wallpaper/formula-1-formula-cars-ferrari-ferrari-f1-ferrari-formula-1-hd-wallpaper-79f662068bca0f4ad0cb02dae8b765b3.jpg": {
+  "/Wallpaper/formula-1-formula-cars-ferrari-ferrari-f1-ferrari-formula-1-hd-wallpaper-79f662068bca0f4ad0cb02dae8b765b3.webp": {
     name: "Formula 1",
     subjectTop: 40,
     suitable: true,
   },
-  "/Wallpaper/macOS-Sonoma-light.jpg": {
+  "/Wallpaper/macOS-Sonoma-light.webp": {
     name: "Sonoma Light",
     subjectTop: 30,
     suitable: true,
   },
-  "/Wallpaper/macOS-Sonomaa-dark.jpg": {
+  "/Wallpaper/macOS-Sonomaa-dark.webp": {
     name: "Sonoma Dark",
     subjectTop: 30,
     suitable: true,
@@ -93,7 +95,8 @@ export const depthPresets = {
  * Returns the preset if found, or a default preset.
  */
 export const getDepthPreset = (wallpaperPath) => {
-  return depthPresets[wallpaperPath] || {
+  const normalized = normalizeWallpaperPath(wallpaperPath);
+  return depthPresets[normalized] || {
     name: "Custom",
     subjectTop: 30,
     suitable: true,
@@ -104,5 +107,6 @@ export const getDepthPreset = (wallpaperPath) => {
  * Check if a wallpaper has a depth-ready preset.
  */
 export const hasDepthPreset = (wallpaperPath) => {
-  return wallpaperPath in depthPresets;
+  const normalized = normalizeWallpaperPath(wallpaperPath);
+  return normalized in depthPresets;
 };
