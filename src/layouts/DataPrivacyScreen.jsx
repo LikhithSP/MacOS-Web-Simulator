@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import SetupTopBar from '../components/SetupTopBar';
 
 export default function DataPrivacyScreen({ goNext, goBack }) {
   const savedLang = localStorage.getItem('setup_lang') || 'English';
@@ -17,26 +18,12 @@ export default function DataPrivacyScreen({ goNext, goBack }) {
       {/* Background Blur Overlay */}
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/5 z-0" />
 
-      {/* Top Right Keyboard layout indicator */}
-      <div className="absolute top-5 right-6 flex items-center gap-2 text-white text-[13px] font-medium z-10 drop-shadow-md">
-        {topBarLang}
-        <svg width="22" height="14" viewBox="0 0 24 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <rect x="1" y="1" width="22" height="14" rx="2"></rect>
-          <line x1="6" y1="4" x2="6" y2="4.01"></line>
-          <line x1="10" y1="4" x2="10" y2="4.01"></line>
-          <line x1="14" y1="4" x2="14" y2="4.01"></line>
-          <line x1="18" y1="4" x2="18" y2="4.01"></line>
-          <line x1="8" y1="11" x2="16" y2="11"></line>
-        </svg>
-      </div>
+      {/* Top Bar Indicators */}
+      <SetupTopBar />
 
       {/* Main Card */}
-      <motion.div
+      <div
         key="dataprivacy-screen"
-        initial={{ opacity: 0, scale: 0.95, x: 20 }}
-        animate={{ opacity: 1, scale: 1, x: 0 }}
-        exit={{ opacity: 0, scale: 0.95, x: -20 }}
-        transition={{ duration: 0.4 }}
         className="w-[700px] h-[520px] bg-white rounded-2xl shadow-2xl z-10 flex flex-col px-[100px] pt-8 pb-10 relative overflow-hidden"
       >
         {/* Back Button */}
@@ -97,7 +84,7 @@ export default function DataPrivacyScreen({ goNext, goBack }) {
             Continue
           </button>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

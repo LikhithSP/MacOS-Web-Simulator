@@ -48,12 +48,8 @@ export default function SetupScreen({ goNext, onSkip }) {
       {/* Main Container for Card + Subtitle line */}
       <div className="flex flex-col items-center z-10">
         {/* Main Card */}
-        <motion.div 
+        <div
           key="setup-screen"
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
           className="w-[780px] h-[590px] bg-[#fbfbfd]/95 backdrop-blur-3xl rounded-[28px] shadow-[0_24px_70px_rgba(0,0,0,0.28)] border border-white/60 flex flex-col items-center pt-10 pb-8 px-10 relative overflow-hidden"
         >
           {/* Skip Button */}
@@ -191,7 +187,7 @@ export default function SetupScreen({ goNext, onSkip }) {
               <polyline points="13 5 20 12 13 19"></polyline>
             </svg>
           </button>
-        </motion.div>
+        </div>
 
         {/* Text just below the card: a little bold (medium / 500) */}
         <div className="mt-3.5 text-center px-4 max-w-[820px]">

@@ -151,16 +151,63 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
     }
   };
 
-  const saveCustomWallpaper = (dataUrl, target) => {
-    try {
-      applyWallpaperTarget(dataUrl, target);
-      setCustomWallpaper(null);
-      setShowWallpaperPicker(false);
-      onClose();
-    } catch (error) {
-      console.error("Error applying custom wallpaper:", error);
-      alert("The image could not be applied. Please try a smaller file.");
+  const compressDataUrl = (dataUrl, maxWidth = 1600, maxHeight = 900, quality = 0.72) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let width = img.width;
+        let height = img.height;
+        const scale = Math.min(1, maxWidth / width, maxHeight / height);
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let result = canvas.toDataURL("image/webp", quality);
+        if (!result.startsWith("data:image/webp")) {
+          result = canvas.toDataURL("image/jpeg", quality);
+        }
+        resolve(result);
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+  };
+
+  const saveCustomWallpaper = async (dataUrl, target) => {
+    const attempts = [
+      dataUrl,
+      await compressDataUrl(dataUrl, 1280, 720, 0.65).catch(() => dataUrl),
+      await compressDataUrl(dataUrl, 1024, 576, 0.5).catch(() => dataUrl),
+    ];
+
+    for (const candidate of attempts) {
+      try {
+        applyWallpaperTarget(candidate, target);
+        setCustomWallpaper(null);
+        setShowWallpaperPicker(false);
+        onClose();
+        return;
+      } catch (error) {
+        console.warn("Wallpaper save retry due to storage quota:", error);
+      }
     }
+
+    // Fallback: apply for current session even if localStorage is full
+    if (target === "desktop" || target === "both") {
+      window.dispatchEvent(new CustomEvent("wallpaperChanged", { detail: attempts[attempts.length - 1] }));
+    }
+    if (target === "lockscreen" || target === "both") {
+      window.dispatchEvent(new Event("lockscreenDepthChanged"));
+    }
+    setCustomWallpaper(null);
+    setShowWallpaperPicker(false);
+    onClose();
   };
 
   const handleCustomWallpaper = () => {
@@ -169,55 +216,18 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
     input.accept = "image/*";
     input.onchange = (e) => {
       const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.src = event.target.result;
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const ctx = canvas.getContext("2d");
-
-            // Downscale image if it exceeds typical HD resolution to keep it under localStorage limits
-            const MAX_WIDTH = 1920;
-            const MAX_HEIGHT = 1080;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height) {
-              if (width > MAX_WIDTH) {
-                height = Math.round((height * MAX_WIDTH) / width);
-                width = MAX_WIDTH;
-              }
-            } else {
-              if (height > MAX_HEIGHT) {
-                width = Math.round((width * MAX_HEIGHT) / height);
-                height = MAX_HEIGHT;
-              }
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-            ctx.drawImage(img, 0, 0, width, height);
-
-            // Compress to JPEG format with 0.8 quality (very high quality, but small payload size)
-            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
-
-            try {
-              setCustomWallpaper(compressedDataUrl);
-            } catch (err) {
-              console.error("Error preparing compressed wallpaper:", err);
-              try {
-                setCustomWallpaper(canvas.toDataURL("image/jpeg", 0.5));
-              } catch (fallbackErr) {
-                console.error("Error preparing fallback wallpaper:", fallbackErr);
-                alert("The image is too large to set as a wallpaper. Please try a smaller file.");
-              }
-            }
-          };
-        };
-        reader.readAsDataURL(file);
-      }
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        try {
+          const compressed = await compressDataUrl(event.target.result, 1600, 900, 0.75);
+          setCustomWallpaper(compressed);
+        } catch (err) {
+          console.error("Error preparing compressed wallpaper:", err);
+          alert("The image could not be processed. Please try a different image.");
+        }
+      };
+      reader.readAsDataURL(file);
     };
     input.click();
   };

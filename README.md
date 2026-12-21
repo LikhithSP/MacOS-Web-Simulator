@@ -1,11 +1,20 @@
-# Web simulation of MacOS
+<div align="center">
+
+# macOS Web Simulator
+
+**Interactive macOS desktop environment built with React 19, Vite, Tailwind CSS, GSAP, and Framer Motion.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-macinweb.netlify.app-10B981?style=flat-square&logo=netlify&logoColor=white&labelColor=1c1c1e)](https://macinweb.netlify.app/)
+[![GitHub Stars](https://img.shields.io/github/stars/LikhithSP/MacOS-Web-Simulator?style=flat-square&logo=github&logoColor=white&label=Stars&labelColor=1c1c1e&color=eab308)](https://github.com/LikhithSP/MacOS-Web-Simulator/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/LikhithSP/MacOS-Web-Simulator?style=flat-square&logo=github&logoColor=white&label=Forks&labelColor=1c1c1e&color=3b82f6)](https://github.com/LikhithSP/MacOS-Web-Simulator/network/members)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6e7681?style=flat-square&labelColor=1c1c1e)](LICENSE)
+
+</div>
+
 ![preview0](preview/preview.png)
 ![preview0](preview/preview0.png)
 ![preview0](preview/prev.png)
 ![preview1](preview/preview1.png)
-
-
-A fully interactive macOS-style web simulator built with React — complete with a start up and setup screens, boot sequence, lock screen, desktop environment, draggable app windows, a working dock, and real macOS UI polish.
 
 ---
 

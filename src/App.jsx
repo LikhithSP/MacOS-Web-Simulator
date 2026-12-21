@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import PowerScreen from "./layouts/PowerScreen";
+import SetupScreen from "./layouts/SetupScreen";
+import RegionScreen from "./layouts/RegionScreen";
+import WrittenScreen from "./layouts/WrittenScreen";
+import TimezoneScreen from "./layouts/TimezoneScreen";
+import DataPrivacyScreen from "./layouts/DataPrivacyScreen";
+import CreateAccountScreen from "./layouts/CreateAccountScreen";
+import ChooseLookScreen from "./layouts/ChooseLookScreen";
 import { useAppStore } from "./store/Appstore";
 
 const LockScreen = lazy(() => import("./layouts/LockScreen"));
-const SetupScreen = lazy(() => import("./layouts/SetupScreen"));
-const RegionScreen = lazy(() => import("./layouts/RegionScreen"));
-const WrittenScreen = lazy(() => import("./layouts/WrittenScreen"));
-const TimezoneScreen = lazy(() => import("./layouts/TimezoneScreen"));
-const DataPrivacyScreen = lazy(() => import("./layouts/DataPrivacyScreen"));
-const CreateAccountScreen = lazy(() => import("./layouts/CreateAccountScreen"));
 const Desktop = lazy(() => import("./layouts/DesktopWindow"));
 
 const INACTIVITY_TIMEOUT = 60 * 1000; // 1 minute in milliseconds
@@ -112,7 +113,7 @@ export default function App() {
       if (savedState === "power") {
         setStage("power");
       } else if (
-        ["setup", "region", "written", "timezone", "dataprivacy", "createaccount"].includes(savedState)
+        ["setup", "region", "written", "timezone", "dataprivacy", "createaccount", "chooselook"].includes(savedState)
       ) {
         setStage(savedState);
       } else {
@@ -152,8 +153,7 @@ export default function App() {
 
   return (
       <div className="relative w-screen h-screen overflow-hidden bg-black">
-        <Suspense fallback={<div className="w-screen h-screen bg-black" />}>
-          {stage === "power" && <PowerScreen goNext={() => {
+        {stage === "power" && <PowerScreen goNext={() => {
           const setupCompleted = localStorage.getItem("setup_completed") === "true";
           if (setupCompleted) {
             setStage("lock");
@@ -194,7 +194,7 @@ export default function App() {
           goBack={() => setStage("timezone")}
         />}
         {stage === "createaccount" && <CreateAccountScreen
-          goNext={() => setStage("lock")}
+          goNext={() => setStage("chooselook")}
           goBack={() => {
             if (skippedSetup) {
               setSkippedSetup(false);
@@ -204,16 +204,18 @@ export default function App() {
             }
           }}
         />}
+        {stage === "chooselook" && <ChooseLookScreen
+          goNext={() => setStage("lock")}
+          goBack={() => setStage("createaccount")}
+        />}
         
         {/* Desktop renders behind lock screen so it's visible during slide-up */}
       {(stage === "lock" || stage === "desktop") && (
-        <div className="absolute inset-0">
-          <Desktop setStage={setStage} isLocked={stage === "lock"} />
-        </div>
-      )}
-      
-      {/* Lock screen slides up to reveal desktop */}
-        {stage === "lock" || stage === "desktop" ? (
+        <Suspense fallback={<div className="w-screen h-screen bg-black" />}>
+          <div className="absolute inset-0">
+            <Desktop setStage={setStage} isLocked={stage === "lock"} />
+          </div>
+          {/* Lock screen slides up to reveal desktop */}
           <div 
             className="absolute inset-0 z-50"
             style={{
@@ -223,8 +225,8 @@ export default function App() {
           >
             <LockScreen goNext={() => setStage("desktop")} isLocked={stage === "lock"} />
           </div>
-        ) : null}
         </Suspense>
+      )}
     </div>
   );
 }

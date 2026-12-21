@@ -65,9 +65,9 @@ export default function Desktop({ setStage, isLocked = false }) {
     const saved = localStorage.getItem("os_desktop_widgets");
     const defaults = [
       { id: "lock-calendar", type: "glass_calendar", x: 16, y: 42 },
-      { id: "lock-weather", type: "glass_weather", x: 228, y: 42 },
-      { id: "lock-activity", type: "glass_activity", x: 16, y: 254 },
-      { id: "lock-stocks", type: "glass_stocks", x: 16, y: 466 },
+      { id: "lock-weather", type: "glass_weather", x: 188, y: 42 },
+      { id: "lock-activity", type: "glass_activity", x: 16, y: 214 },
+      { id: "lock-stocks", type: "glass_stocks", x: 16, y: 386 },
     ];
     if (!saved) return defaults;
     const existing = JSON.parse(saved);

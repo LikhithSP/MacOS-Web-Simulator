@@ -26,6 +26,7 @@ import {
   BsCheck2Square 
 } from "react-icons/bs";
 import TrafficLights from "../../components/TrafficLights";
+import { useAppStore } from "../../store/Appstore";
 
 // macOS Sidebar Toggle Icon
 const SidebarToggleIcon = () => (

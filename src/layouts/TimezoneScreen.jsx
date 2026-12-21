@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import SetupTopBar from "../components/SetupTopBar";
 
 export default function TimezoneScreen({ goNext, goBack, selectedCountry }) {
   const [autoTimezone, setAutoTimezone] = useState(false);
@@ -83,29 +84,12 @@ export default function TimezoneScreen({ goNext, goBack, selectedCountry }) {
       {/* Background Blur Overlay */}
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/5 z-0" />
 
-      {/* Top Right Date/Time indicator */}
-      <div className="absolute top-5 right-6 flex items-center gap-4 text-white text-[13px] font-medium z-10 drop-shadow-md">
-        <div className="flex items-center gap-2">
-          {topBarLang}
-          <svg width="22" height="14" viewBox="0 0 24 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <rect x="1" y="1" width="22" height="14" rx="2"></rect>
-            <line x1="6" y1="4" x2="6" y2="4.01"></line>
-            <line x1="10" y1="4" x2="10" y2="4.01"></line>
-            <line x1="14" y1="4" x2="14" y2="4.01"></line>
-            <line x1="18" y1="4" x2="18" y2="4.01"></line>
-            <line x1="8" y1="11" x2="16" y2="11"></line>
-          </svg>
-        </div>
-        <span>{dateString}</span>
-      </div>
+      {/* Top Bar Indicators */}
+      <SetupTopBar />
 
       {/* Main Card */}
-      <motion.div 
+      <div
         key="timezone-screen"
-        initial={{ opacity: 0, scale: 0.95, x: 20 }}
-        animate={{ opacity: 1, scale: 1, x: 0 }}
-        exit={{ opacity: 0, scale: 0.95, x: -20 }}
-        transition={{ duration: 0.4 }}
         className="w-[700px] h-[520px] bg-white rounded-2xl shadow-2xl z-10 flex flex-col pt-10 pb-6 relative overflow-hidden"
       >
         {/* Back Button */}
@@ -120,7 +104,7 @@ export default function TimezoneScreen({ goNext, goBack, selectedCountry }) {
 
         <h2 className="text-[22px] font-bold text-gray-900 mb-4 tracking-tight mt-2 text-left w-full px-[100px] z-10">Select Your Time Zone</h2>
 
-        <div className="flex-1 flex flex-col items-center w-full overflow-y-auto overflow-x-hidden scrollbar-thin pb-4">
+        <div className="flex-1 flex flex-col items-center w-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pb-4">
           <p className="text-[13px] text-gray-500 text-left leading-relaxed mb-6 w-full px-[100px] flex-shrink-0">
             To select a time zone, click the map near your location and choose a city from the Closest City menu. 
             You can also have the time zone change automatically, if possible, based on your current location.
@@ -195,7 +179,7 @@ export default function TimezoneScreen({ goNext, goBack, selectedCountry }) {
             Continue
           </button>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

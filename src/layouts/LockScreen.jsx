@@ -4,7 +4,6 @@ import { songs } from "../constants/songs";
 import { FiShuffle } from "react-icons/fi";
 import { BsFillPlayFill, BsFillPauseFill, BsFillSkipForwardFill, BsFillSkipBackwardFill } from "react-icons/bs";
 import { GlassSurface } from "../components/ui/glass-surface";
-import LockScreenWidgetLayer from "../components/widgets/LockScreenWidgetLayer";
 import { normalizeWallpaperPath } from "../constants/wallpapers";
 
 // macOS Style Signal Bars Icon
@@ -344,8 +343,6 @@ export default function LockScreen({ goNext, isLocked }) {
           }}
         />
       )}
-
-      <LockScreenWidgetLayer />
 
       {/* Top Right Icons */}
       <div

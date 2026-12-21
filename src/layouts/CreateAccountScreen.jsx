@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import SetupTopBar from '../components/SetupTopBar';
 
 const avatars = [
   { id: 'panda', image: '/icons/panda.png', bg: 'bg-[#92e482]', color: '#92e482' },
@@ -95,25 +96,11 @@ export default function CreateAccountScreen({ goNext, goBack }) {
     >
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/5 z-0" />
 
-      {/* Top Right Keyboard layout indicator */}
-      <div className="absolute top-5 right-6 flex items-center gap-2 text-white text-[13px] font-medium z-10 drop-shadow-md">
-        {topBarLang}
-        <svg width="22" height="14" viewBox="0 0 24 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <rect x="1" y="1" width="22" height="14" rx="2"></rect>
-          <line x1="6" y1="4" x2="6" y2="4.01"></line>
-          <line x1="10" y1="4" x2="10" y2="4.01"></line>
-          <line x1="14" y1="4" x2="14" y2="4.01"></line>
-          <line x1="18" y1="4" x2="18" y2="4.01"></line>
-          <line x1="8" y1="11" x2="16" y2="11"></line>
-        </svg>
-      </div>
+      {/* Top Bar Indicators */}
+      <SetupTopBar />
 
-      <motion.div
+      <div
         key="createaccount-screen"
-        initial={{ opacity: 0, scale: 0.95, x: 20 }}
-        animate={{ opacity: 1, scale: 1, x: 0 }}
-        exit={{ opacity: 0, scale: 0.95, x: -20 }}
-        transition={{ duration: 0.4 }}
         className="w-[700px] h-[520px] bg-white rounded-2xl shadow-2xl z-10 flex flex-col pt-12 pb-6 relative overflow-hidden"
       >
         <button
@@ -126,7 +113,7 @@ export default function CreateAccountScreen({ goNext, goBack }) {
           </svg>
         </button>
 
-        <div className="flex-1 flex flex-col items-center w-full overflow-y-auto scrollbar-thin px-14 pb-4">
+        <div className="flex-1 flex flex-col items-center w-full overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-14 pb-4">
           <div className="w-[480px] text-left">
             <h2 className="text-[15px] font-bold text-gray-900 mb-1">Create a Mac Account</h2>
             <p className="text-[15px] text-gray-500 leading-relaxed mb-6">
@@ -149,7 +136,7 @@ export default function CreateAccountScreen({ goNext, goBack }) {
                   className={`w-[50px] h-[50px] rounded-full flex items-center justify-center text-2xl cursor-pointer shadow-sm transition-all overflow-hidden ${avatar.bg} ${selectedAvatar.id === avatar.id ? 'ring-[3px] ring-[#0066cc] ring-offset-2' : ''}`}
                 >
                   {avatar.image ? (
-                    <img src={avatar.image} alt={avatar.id} className="w-full h-full object-cover" />
+                    <img src={avatar.image} alt={avatar.id} className="w-9 h-9 object-contain" />
                   ) : (
                     avatar.emoji
                   )}
@@ -247,7 +234,7 @@ export default function CreateAccountScreen({ goNext, goBack }) {
             Continue
           </button>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

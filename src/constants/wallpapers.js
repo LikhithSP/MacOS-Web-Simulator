@@ -32,7 +32,7 @@ const getWallpaperName = (fileName) => {
   return stem.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 };
 
-export const DEFAULT_WALLPAPER = "/Wallpaper/GoldenGate_6k.webp";
+export const DEFAULT_WALLPAPER = "/Wallpaper/25735733.webp";
 
 export const WALLPAPERS = WALLPAPER_FILES.map((fileName) => ({
   id: `/Wallpaper/${fileName}`,
