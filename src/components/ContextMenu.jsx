@@ -28,6 +28,10 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
   const [submenu, setSubmenu] = useState(null);
   const [showWallpaperPicker, setShowWallpaperPicker] = useState(false);
   const [customWallpaper, setCustomWallpaper] = useState(null);
+  const [enableDepthEffect, setEnableDepthEffect] = useState(false);
+  const [depthSubjectTop, setDepthSubjectTop] = useState(() =>
+    parseInt(localStorage.getItem("lockscreen_depth_subject_top") || "30", 10)
+  );
   const [showIconsOnDesktop, setShowIconsOnDesktop] = useState(() => {
     return localStorage.getItem("desktop_show_icons") !== "false";
   });
@@ -51,8 +55,8 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      // Don't close if wallpaper picker is open
-      if (showWallpaperPicker) return;
+      // Don't close if wallpaper picker or apply modal is open
+      if (showWallpaperPicker || customWallpaper) return;
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         onClose();
       }
@@ -60,7 +64,9 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
     
     const handleEscape = (e) => {
       if (e.key === "Escape") {
-        if (showWallpaperPicker) {
+        if (customWallpaper) {
+          setCustomWallpaper(null);
+        } else if (showWallpaperPicker) {
           setShowWallpaperPicker(false);
         } else {
           onClose();
@@ -74,7 +80,7 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [onClose, showWallpaperPicker]);
+  }, [onClose, showWallpaperPicker, customWallpaper]);
 
   const preloadWallpaper = (src) => {
     if (!src || preloadedWallpapers.current.has(src)) return;
@@ -133,12 +139,11 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
 
   const handleChangeWallpaper = (wallpaper) => {
     preloadWallpaper(wallpaper.src);
-    applyWallpaperTarget(wallpaper.src, "desktop");
-    setShowWallpaperPicker(false);
-    onClose();
+    setEnableDepthEffect(false);
+    setCustomWallpaper(wallpaper.src);
   };
 
-  const applyWallpaperTarget = (src, target) => {
+  const applyWallpaperTarget = (src, target, withDepth = false, subjectTop = 30) => {
     preloadWallpaper(src);
     if (target === "desktop" || target === "both") {
       localStorage.setItem("desktop_wallpaper", src);
@@ -146,7 +151,10 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
     }
     if (target === "lockscreen" || target === "both") {
       localStorage.setItem("lockscreen_wallpaper", src);
-      localStorage.setItem("lockscreen_depth_effect", "false");
+      localStorage.setItem("lockscreen_depth_effect", withDepth ? "true" : "false");
+      if (withDepth) {
+        localStorage.setItem("lockscreen_depth_subject_top", String(subjectTop));
+      }
       window.dispatchEvent(new Event("lockscreenDepthChanged"));
     }
   };
@@ -180,15 +188,17 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
   };
 
   const saveCustomWallpaper = async (dataUrl, target) => {
-    const attempts = [
-      dataUrl,
-      await compressDataUrl(dataUrl, 1280, 720, 0.65).catch(() => dataUrl),
-      await compressDataUrl(dataUrl, 1024, 576, 0.5).catch(() => dataUrl),
-    ];
+    const attempts = dataUrl.startsWith("data:")
+      ? [
+          dataUrl,
+          await compressDataUrl(dataUrl, 1280, 720, 0.65).catch(() => dataUrl),
+          await compressDataUrl(dataUrl, 1024, 576, 0.5).catch(() => dataUrl),
+        ]
+      : [dataUrl];
 
     for (const candidate of attempts) {
       try {
-        applyWallpaperTarget(candidate, target);
+        applyWallpaperTarget(candidate, target, enableDepthEffect, depthSubjectTop);
         setCustomWallpaper(null);
         setShowWallpaperPicker(false);
         onClose();
@@ -203,6 +213,10 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
       window.dispatchEvent(new CustomEvent("wallpaperChanged", { detail: attempts[attempts.length - 1] }));
     }
     if (target === "lockscreen" || target === "both") {
+      localStorage.setItem("lockscreen_depth_effect", enableDepthEffect ? "true" : "false");
+      if (enableDepthEffect) {
+        localStorage.setItem("lockscreen_depth_subject_top", String(depthSubjectTop));
+      }
       window.dispatchEvent(new Event("lockscreenDepthChanged"));
     }
     setCustomWallpaper(null);
@@ -507,19 +521,122 @@ export default function ContextMenu({ x, y, onClose, onOpenFinder, hasClipboard,
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setCustomWallpaper(null);
+            }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 10 }}
-              transition={{ type: "spring", stiffness: 460, damping: 32 }}
-              className={`w-[360px] overflow-hidden rounded-2xl border p-5 shadow-2xl ${isDarkMode ? "border-white/10 bg-[#202124]/95 text-white" : "border-white/60 bg-white/90 text-zinc-800"}`}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              className={`w-[360px] overflow-hidden rounded-2xl border p-5 shadow-2xl ${isDarkMode ? "border-white/10 bg-[#202124]/95 text-white" : "border-white/60 bg-white/95 text-zinc-800"}`}
             >
               <h2 className="text-center text-[17px] font-semibold">Apply Wallpaper</h2>
               <p className={`mt-1 text-center text-[12px] ${isDarkMode ? "text-white/60" : "text-zinc-500"}`}>
                 Where would you like to use this image?
               </p>
-              <img src={customWallpaper} alt="Selected wallpaper preview" className="mt-4 h-32 w-full rounded-xl object-cover shadow-inner" />
+              <div className="mt-4 flex gap-3">
+                {/* Normal Preview Card */}
+                <button
+                  type="button"
+                  onClick={() => setEnableDepthEffect(false)}
+                  className={`flex-1 rounded-xl overflow-hidden border-2 relative transition-all duration-200 cursor-pointer ${
+                    !enableDepthEffect
+                      ? "border-[#007AFF] shadow-[0_0_0_1px_#007AFF]"
+                      : isDarkMode ? "border-white/10 hover:border-white/20 bg-white/[0.02]" : "border-black/10 hover:border-black/20 bg-black/[0.01]"
+                  }`}
+                >
+                  {!enableDepthEffect && (
+                    <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#007AFF] rounded-full flex items-center justify-center text-white shadow-md z-10">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-2.5 h-2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+                  )}
+                  <div className="aspect-[16/10] relative overflow-hidden bg-black rounded-t-[10px]">
+                    <img src={customWallpaper} className="w-full h-full object-cover" alt="Normal preview" />
+                    <div className="absolute top-[12%] left-0 right-0 text-center" style={{ zIndex: 3 }}>
+                      <div className="text-white/75 text-[4px] font-semibold tracking-wide" style={{ textShadow: "0 0.5px 1.5px rgba(0,0,0,0.5)" }}>Wednesday, June 19</div>
+                      <div className="text-white/75 text-[15px] font-medium leading-none mt-0" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif", textShadow: "0 0.5px 2px rgba(0,0,0,0.4)" }}>12:45</div>
+                    </div>
+                  </div>
+                  <div className={`py-1.5 text-center text-[11px] font-medium ${isDarkMode ? "text-white/85 bg-white/[0.03]" : "text-zinc-700 bg-black/[0.02]"}`}>
+                    Normal
+                  </div>
+                </button>
+
+                {/* Depth Effect Preview Card */}
+                <button
+                  type="button"
+                  onClick={() => setEnableDepthEffect(true)}
+                  className={`flex-1 rounded-xl overflow-hidden border-2 relative transition-all duration-200 cursor-pointer ${
+                    enableDepthEffect
+                      ? "border-[#007AFF] shadow-[0_0_0_1px_#007AFF]"
+                      : isDarkMode ? "border-white/10 hover:border-white/20 bg-white/[0.02]" : "border-black/10 hover:border-black/20 bg-black/[0.01]"
+                  }`}
+                >
+                  {enableDepthEffect && (
+                    <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#007AFF] rounded-full flex items-center justify-center text-white shadow-md z-10">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-2.5 h-2.5">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+                  )}
+                  <div className="aspect-[16/10] relative overflow-hidden bg-black rounded-t-[10px]">
+                    <img src={customWallpaper} className="w-full h-full object-cover" alt="Depth preview bg" />
+                    <div className="absolute inset-0 bg-black/45 pointer-events-none" style={{
+                      zIndex: 1,
+                      WebkitMaskImage: `linear-gradient(to bottom, black ${depthSubjectTop - 5}%, transparent ${depthSubjectTop + 8}%)`,
+                      maskImage: `linear-gradient(to bottom, black ${depthSubjectTop - 5}%, transparent ${depthSubjectTop + 8}%)`,
+                    }} />
+                    <div className="absolute top-[12%] left-0 right-0 text-center" style={{ zIndex: 2 }}>
+                      <div className="text-white/75 text-[4px] font-semibold tracking-wide" style={{ textShadow: "0 0.5px 1.5px rgba(0,0,0,0.5)" }}>Wednesday, June 19</div>
+                      <div className="text-white/75 text-[15px] font-medium leading-none mt-0" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif", textShadow: "0 0.5px 2px rgba(0,0,0,0.4)" }}>12:45</div>
+                    </div>
+                    <div className="absolute inset-0" style={{
+                      backgroundImage: `url('${customWallpaper}')`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      zIndex: 3,
+                      WebkitMaskImage: `linear-gradient(to bottom, transparent ${depthSubjectTop - 5}%, black ${depthSubjectTop + 8}%)`,
+                      maskImage: `linear-gradient(to bottom, transparent ${depthSubjectTop - 5}%, black ${depthSubjectTop + 8}%)`,
+                    }} />
+                  </div>
+                  <div className={`py-1.5 text-center text-[11px] font-medium flex items-center justify-center gap-1.5 ${isDarkMode ? "text-white/85 bg-white/[0.03]" : "text-zinc-700 bg-black/[0.02]"}`}>
+                    <BsLayers size={10} />
+                    Depth Effect
+                  </div>
+                </button>
+              </div>
+
+              {/* Subject Position Slider (shown when Depth Effect is selected) */}
+              <div className={`transition-all duration-200 overflow-hidden ${enableDepthEffect ? "max-h-[80px] opacity-100 mt-3" : "max-h-0 opacity-0 pointer-events-none mt-0"}`}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className={`text-[11px] font-medium ${isDarkMode ? "text-white/60" : "text-zinc-500"}`}>Subject Position</span>
+                  <span className={`text-[10px] font-mono font-semibold ${isDarkMode ? "text-white/50" : "text-zinc-500"}`}>{depthSubjectTop}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="5"
+                  max="50"
+                  value={depthSubjectTop}
+                  onChange={(e) => setDepthSubjectTop(Number(e.target.value))}
+                  className="w-full h-1 rounded-full appearance-none cursor-pointer outline-none"
+                  style={{
+                    background: `linear-gradient(to right, #007AFF 0%, #007AFF ${((depthSubjectTop - 5) / 45) * 100}%, ${isDarkMode ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.1)"} ${((depthSubjectTop - 5) / 45) * 100}%, ${isDarkMode ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.1)"} 100%)`
+                  }}
+                />
+                <div className="flex justify-between mt-1">
+                  <span className={`text-[9px] font-medium ${isDarkMode ? "text-white/30" : "text-zinc-400"}`}>Less</span>
+                  <span className={`text-[9px] font-medium ${isDarkMode ? "text-white/30" : "text-zinc-400"}`}>More</span>
+                </div>
+              </div>
               <div className="mt-4 grid grid-cols-3 gap-2">
                 {[
                   ["desktop", "Home Screen", <FiMonitor className="h-4 w-4" />],
