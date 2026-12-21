@@ -2,10 +2,8 @@ import React, { useState } from "react";
 import SetupTopBar from "../components/SetupTopBar";
 import { useAppStore } from "../store/Appstore";
 
-function LookPreview({ mode }) {
-  const isDark = mode === "dark";
-
-  const MiniWindow = ({ dark, half }) => (
+function MiniWindow({ dark, half }) {
+  return (
     <div
       className={`h-[72%] rounded-[4px] overflow-hidden shadow-sm border flex ${
         half ? "w-full rounded-none border-0" : "w-[74%]"
@@ -37,8 +35,10 @@ function LookPreview({ mode }) {
       </div>
     </div>
   );
+}
 
-  const MiniDock = ({ dark }) => (
+function MiniDock({ dark }) {
+  return (
     <div
       className={`h-[12px] px-1.5 rounded-[4px] flex items-center gap-[3px] backdrop-blur-md border ${
         dark
@@ -56,6 +56,10 @@ function LookPreview({ mode }) {
       ))}
     </div>
   );
+}
+
+function LookPreview({ mode }) {
+  const isDark = mode === "dark";
 
   if (mode === "auto") {
     return (
