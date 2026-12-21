@@ -62,7 +62,7 @@ function LookPreview({ mode }) {
       <div className="w-full h-full flex overflow-hidden rounded-[8px] relative">
         {/* Left: Light */}
         <div
-          className="w-1/2 h-full flex flex-col justify-between items-start relative overflow-hidden"
+          className="w-1/2 h-full flex flex-col justify-between items-start relative overflow-hidden border-r border-white/70"
           style={{
             background: "linear-gradient(180deg, #b8c9bf 0%, #8eb0bf 48%, #3c7ea6 100%)",
           }}
@@ -130,7 +130,7 @@ function LookPreview({ mode }) {
 }
 
 export default function ChooseLookScreen({ goNext, goBack }) {
-  const [selectedLook, setSelectedLook] = useState("light");
+  const [selectedLook, setSelectedLook] = useState("auto");
 
   const applyLook = (look) => {
     setSelectedLook(look);
@@ -158,8 +158,11 @@ export default function ChooseLookScreen({ goNext, goBack }) {
 
   return (
     <div
-      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Text','SF_Pro_Display','Segoe_UI',Helvetica,Arial,sans-serif]"
-      style={{ backgroundImage: "url('/icons/hello.webp')" }}
+      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none"
+      style={{
+        backgroundImage: "url('/icons/hello.webp')",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+      }}
     >
       {/* Background Blur Overlay */}
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/10 z-0" />
@@ -172,7 +175,7 @@ export default function ChooseLookScreen({ goNext, goBack }) {
         {/* Back Button */}
         <button
           onClick={goBack}
-          className="absolute top-7 left-7 w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-800 hover:bg-black/5 active:scale-95 transition-all cursor-pointer"
+          className="absolute top-7 left-7 w-7 h-7 rounded-full flex items-center justify-center text-[#007AFF] hover:bg-black/5 active:scale-95 transition-all cursor-pointer"
           aria-label="Back"
         >
           <svg
@@ -190,14 +193,14 @@ export default function ChooseLookScreen({ goNext, goBack }) {
         </button>
 
         {/* Text Header */}
-        <div className="w-[460px] text-left mb-10">
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f] tracking-tight mb-1.5">
+        <div className="w-[628px] text-left mb-12">
+          <h2 className="text-[17px] font-bold text-[#1d1d1f] tracking-[-0.02em] mb-1.5">
             Choose Your Look
           </h2>
-          <p className="text-[13px] text-[#3a3a3c] leading-relaxed mb-4">
+          <p className="text-[14px] text-[#6e6e73] leading-[1.45] mb-4 max-w-[490px]">
             Select an appearance and see how the Dock, menus, buttons and windows adjust depending on which one you choose.
           </p>
-          <p className="text-[13px] text-[#3a3a3c] leading-relaxed">
+          <p className="text-[14px] text-[#6e6e73] leading-[1.45]">
             You can change this later in System Settings.
           </p>
         </div>

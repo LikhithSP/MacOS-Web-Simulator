@@ -228,8 +228,11 @@ export default function RegionScreen({ goNext, goBack }) {
 
   return (
     <div 
-      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Text','SF_Pro_Display','Segoe_UI',Helvetica,Arial,sans-serif]"
-      style={{ backgroundImage: "url('/icons/hello.webp')" }}
+      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none"
+      style={{
+        backgroundImage: "url('/icons/hello.webp')",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+      }}
     >
       {/* Background Blur Overlay */}
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/10 z-0" />
@@ -325,13 +328,13 @@ export default function RegionScreen({ goNext, goBack }) {
             </div>
 
             {/* Title */}
-            <h2 className="text-[17px] font-semibold text-[#1d1d1f] tracking-tight text-left mt-1 mb-1">
+            <h2 className="text-[17px] font-bold text-[#1d1d1f] tracking-[-0.02em] text-left mt-1 mb-1">
               Select Your Country or Region
             </h2>
           </div>
 
           {/* Country List Box */}
-          <div className="w-[470px] h-[260px] bg-white rounded-none border border-[#7cb5ec] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-0">
+          <div className="w-[470px] h-[260px] bg-white rounded-none border border-[#7cb5ec] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] overflow-y-scroll scrollbar-thin py-0">
             {countries.map((country, idx) => {
               const isSelected = selectedCountry === country;
               return (

@@ -21,9 +21,9 @@ const MacWifiIcon = () => (
   <svg width="18" height="14" viewBox="0 0 24 20" fill="none" stroke="url(#lock-wifi-glass)" strokeWidth="2.5" strokeLinecap="round" aria-label="Wi-Fi">
     <defs>
       <linearGradient id="lock-wifi-glass" x1="12" y1="0" x2="12" y2="20" gradientUnits="userSpaceOnUse">
-        <stop stopColor="white" stopOpacity="0.98" />
-        <stop offset="0.48" stopColor="white" stopOpacity="0.72" />
-        <stop offset="1" stopColor="white" stopOpacity="0.32" />
+        <stop stopColor="white" stopOpacity="0.92" />
+        <stop offset="0.55" stopColor="white" stopOpacity="0.78" />
+        <stop offset="1" stopColor="white" stopOpacity="0.6" />
       </linearGradient>
     </defs>
     <circle cx="12" cy="18" r="2" fill="url(#lock-wifi-glass)" stroke="none" />
@@ -38,12 +38,12 @@ const MacBatteryIcon = () => (
   <svg width="28" height="14" viewBox="0 0 28 14" fill="none" aria-label="Battery">
     <defs>
       <linearGradient id="lock-battery-glass" x1="0" y1="0" x2="0" y2="14" gradientUnits="userSpaceOnUse">
-        <stop stopColor="white" stopOpacity="0.98" />
-        <stop offset="0.5" stopColor="white" stopOpacity="0.72" />
-        <stop offset="1" stopColor="white" stopOpacity="0.34" />
+        <stop stopColor="white" stopOpacity="0.92" />
+        <stop offset="0.55" stopColor="white" stopOpacity="0.78" />
+        <stop offset="1" stopColor="white" stopOpacity="0.6" />
       </linearGradient>
     </defs>
-    <rect x="0.5" y="0.5" width="23" height="13" rx="4" fill="url(#lock-battery-glass)" fillOpacity="0.82" stroke="white" strokeOpacity="0.66" />
+    <rect x="0.5" y="0.5" width="23" height="13" rx="4" fill="url(#lock-battery-glass)" stroke="white" strokeOpacity="0.78" />
     <rect x="25.5" y="4" width="2" height="6" rx="1" fill="url(#lock-battery-glass)" />
   </svg>
 );
@@ -393,152 +393,112 @@ export default function LockScreen({ goNext, isLocked }) {
       <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 w-[440px]">
         {/* Music Widget */}
         {isMusicOpen && currentTrack && (
-          <div 
-            className="w-[420px] relative overflow-hidden border border-white/20 shadow-2xl rounded-[24px] p-4 text-white flex flex-col gap-3 transition-all duration-300 backdrop-blur-xl"
-            style={{
-              background: "rgba(0, 0, 0, 0.2)",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15)"
-            }}
+          <div
+            className="w-[410px] relative overflow-hidden rounded-[32px] px-5 py-4 text-white flex flex-col gap-3.5 transition-all duration-300"
           >
-
-            {/* Content Container */}
-            <div className="relative z-10 flex flex-col gap-4">
-              {/* Top row: Centered track details & menu */}
-              <div className="flex flex-col items-center text-center mt-1 px-16 relative">
-                {/* Small album art on far left */}
-                <img 
-                  src={currentTrack?.img} 
-                  alt="Album Art" 
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-14 h-14 rounded-[8px] object-cover shadow-md border border-white/10 select-none pointer-events-none" 
-                />
-                <span className="font-bold text-[15px] text-white tracking-wide truncate max-w-[280px] leading-snug">
+            <GlassSurface
+              tint={0.1}
+              tintColor="66,134,173"
+              radius={32}
+              blur={20}
+              chroma={0.28}
+              className="absolute inset-0 -z-10"
+            />
+            {/* Top row: Album art, left-aligned title/artist, waveform */}
+            <div className="flex items-center gap-4">
+              <img
+                src={currentTrack?.img}
+                alt="Album Art"
+                className="w-[66px] h-[66px] rounded-[16px] object-cover shadow-md border border-white/10 shrink-0 select-none pointer-events-none"
+              />
+              <div className="flex flex-col flex-1 min-w-0 text-left">
+                <span className="font-semibold text-[18px] text-white tracking-[-0.01em] truncate leading-tight">
                   {currentTrack?.title}
                 </span>
-                <span className="text-[12.5px] text-white/60 truncate max-w-[280px] mt-0.5 leading-none">
+                <span className="text-[13px] font-medium text-white/60 uppercase tracking-[0.03em] truncate mt-0.5 leading-tight">
                   {currentTrack?.artist}
                 </span>
-                {/* Options menu on far right */}
-                <button className="absolute right-0 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="1" />
-                    <circle cx="19" cy="12" r="1" />
-                    <circle cx="5" cy="12" r="1" />
-                  </svg>
-                </button>
               </div>
+              {/* Audio Waveform Icon */}
+              <div className="flex items-center gap-[2.5px] shrink-0 pr-1" aria-hidden="true">
+                <span className={`w-[2.5px] rounded-full bg-white/85 transition-all ${isAudioPlaying ? "h-2 animate-pulse" : "h-1.5"}`} />
+                <span className={`w-[2.5px] rounded-full bg-white/85 transition-all ${isAudioPlaying ? "h-4 animate-pulse" : "h-3"}`} />
+                <span className={`w-[2.5px] rounded-full bg-white/85 transition-all ${isAudioPlaying ? "h-6 animate-pulse" : "h-4"}`} />
+                <span className={`w-[2.5px] rounded-full bg-white/85 transition-all ${isAudioPlaying ? "h-3.5 animate-pulse" : "h-2.5"}`} />
+                <span className={`w-[2.5px] rounded-full bg-white/85 transition-all ${isAudioPlaying ? "h-2 animate-pulse" : "h-1.5"}`} />
+              </div>
+            </div>
 
-              {/* Middle row: Progress slider inline with timestamps */}
-              <div className="flex items-center gap-3 px-1 mt-1">
-                <span className="text-[10px] font-semibold text-white/50 w-8 text-right select-none">
-                  {formatTime(currentTime)}
-                </span>
-                <div 
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const clickX = e.clientX - rect.left;
-                    const percentage = clickX / rect.width;
-                    const audioEl = document.querySelector("audio");
-                    if (audioEl && duration) {
-                      audioEl.currentTime = percentage * duration;
-                      setCurrentTime(percentage * duration);
-                    }
-                  }}
-                  className="h-6 flex-1 relative flex items-center cursor-pointer group select-none"
-                >
-                  <style>{`
-                    @keyframes squiggly-wave {
-                      0% { transform: translate3d(0, 0, 0); }
-                      100% { transform: translate3d(-40px, 0, 0); }
-                    }
-                    .animate-squiggly {
-                      animation: squiggly-wave 1.2s linear infinite;
-                    }
-                  `}</style>
-                  
-                  {/* Background Track (Flat line) */}
-                  <div className="absolute left-0 right-0 h-1 bg-white/20 rounded-full" />
-                  
-                  {/* Active Track (Squiggly when playing, flat when paused) */}
-                  <div 
-                    className="absolute left-0 h-4 overflow-hidden pointer-events-none flex items-center"
+            {/* Middle row: Timestamps & clean pill progress bar */}
+            <div className="flex items-center gap-3">
+              <span className="text-[12.5px] font-medium text-white/75 tabular-nums w-8 text-left select-none">
+                {formatTime(currentTime)}
+              </span>
+              <div
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const clickX = e.clientX - rect.left;
+                  const percentage = Math.max(0, Math.min(1, clickX / rect.width));
+                  const audioEl = document.querySelector("audio");
+                  if (audioEl && duration) {
+                    audioEl.currentTime = percentage * duration;
+                    setCurrentTime(percentage * duration);
+                  }
+                }}
+                className="h-4 flex-1 relative flex items-center cursor-pointer group select-none"
+              >
+                <div className="w-full h-[6px] bg-white/20 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-white/90 rounded-full transition-[width] duration-150"
                     style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
-                  >
-                    {isAudioPlaying ? (
-                      <div className="w-[1000px] h-4 flex-shrink-0 animate-squiggly flex items-center text-white">
-                        <svg width="1000" height="16" viewBox="0 0 1000 16" fill="none" className="overflow-visible">
-                          <path 
-                            d="M 0 8 Q 5 2, 10 8 T 20 8 T 30 8 T 40 8 T 50 8 T 60 8 T 70 8 T 80 8 T 90 8 T 100 8 T 110 8 T 120 8 T 130 8 T 140 8 T 150 8 T 160 8 T 170 8 T 180 8 T 190 8 T 200 8 T 210 8 T 220 8 T 230 8 T 240 8 T 250 8 T 260 8 T 270 8 T 280 8 T 290 8 T 300 8 T 310 8 T 320 8 T 330 8 T 340 8 T 350 8 T 360 8 T 370 8 T 380 8 T 390 8 T 400 8 T 410 8 T 420 8 T 430 8 T 440 8 T 450 8 T 460 8 T 470 8 T 480 8 T 490 8 T 500 8 T 510 8 T 520 8 T 530 8 T 540 8 T 550 8 T 560 8 T 570 8 T 580 8 T 590 8 T 600 8 T 610 8 T 620 8 T 630 8 T 640 8 T 650 8 T 660 8 T 670 8 T 680 8 T 690 8 T 700 8 T 710 8 T 720 8 T 730 8 T 740 8 T 750 8 T 760 8 T 770 8 T 780 8 T 790 8 T 800 8 T 810 8 T 820 8 T 830 8 T 840 8 T 850 8 T 860 8 T 870 8 T 880 8 T 890 8 T 900 8 T 910 8 T 920 8 T 930 8 T 940 8 T 950 8 T 960 8 T 970 8 T 980 8 T 990 8 T 1000 8" 
-                            stroke="currentColor" 
-                            strokeWidth="2.5" 
-                            strokeLinecap="round" 
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="w-[1000px] h-0.5 bg-white rounded-full" />
-                    )}
-                  </div>
-                  
-                  {/* Slider Knob */}
-                  <div 
-                    className="absolute w-2.5 h-2.5 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
-                    style={{ left: `calc(${duration ? (currentTime / duration) * 100 : 0}% - 5px)` }}
                   />
                 </div>
-                <span className="text-[10px] font-semibold text-white/50 w-8 text-left select-none">
-                  {formatRemainingTime(currentTime, duration)}
-                </span>
               </div>
+              <span className="text-[12.5px] font-medium text-white/75 tabular-nums w-9 text-right select-none">
+                {duration ? formatTime(duration) : "0:00"}
+              </span>
+            </div>
 
-              {/* Bottom row: Favorite star, Playback controls, Headphones output */}
-              <div className="flex items-center justify-between px-3 mt-1 mb-1">
-                {/* Favorite Star Button */}
-                <button className="text-white/60 hover:text-white transition-colors">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            {/* Bottom row: Centered Rewind / Pause-Play / Fast-Forward */}
+            <div className="flex items-center justify-center gap-10 pt-0.5 pb-1">
+              <button
+                onClick={prevTrack}
+                className="text-white/45 hover:text-white/80 active:scale-95 transition-all cursor-pointer"
+                title="Previous Track"
+              >
+                <svg width="30" height="24" viewBox="0 0 32 24" fill="currentColor">
+                  <path d="M15 4.2c0-.9-.98-1.45-1.75-.98L1.6 10.6a1.65 1.65 0 0 0 0 2.8l11.65 7.38c.77.47 1.75-.08 1.75-.98V4.2Z" />
+                  <path d="M30 4.2c0-.9-.98-1.45-1.75-.98L16.6 10.6a1.65 1.65 0 0 0 0 2.8l11.65 7.38c.77.47 1.75-.08 1.75-.98V4.2Z" />
+                </svg>
+              </button>
+
+              <button
+                onClick={toggleAudio}
+                className="text-white/95 hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+                title={isAudioPlaying ? "Pause" : "Play"}
+              >
+                {isAudioPlaying ? (
+                  <svg width="26" height="30" viewBox="0 0 24 28" fill="currentColor">
+                    <rect x="2" y="1" width="7" height="26" rx="2.5" />
+                    <rect x="15" y="1" width="7" height="26" rx="2.5" />
                   </svg>
-                </button>
-
-                {/* Centered playback controls */}
-                <div className="flex items-center gap-7">
-                  <button 
-                    onClick={prevTrack}
-                    className="text-white hover:text-white/80 active:scale-95 transition-all"
-                    title="Previous Track"
-                  >
-                    <BsFillSkipBackwardFill size={20} />
-                  </button>
-
-                  <button 
-                    onClick={toggleAudio}
-                    className="text-white hover:scale-105 active:scale-95 transition-all flex items-center justify-center"
-                    title={isAudioPlaying ? "Pause" : "Play"}
-                  >
-                    {isAudioPlaying ? (
-                      <BsFillPauseFill size={36} />
-                    ) : (
-                      <BsFillPlayFill size={36} />
-                    )}
-                  </button>
-
-                  <button 
-                    onClick={nextTrack}
-                    className="text-white hover:text-white/80 active:scale-95 transition-all"
-                    title="Next Track"
-                  >
-                    <BsFillSkipForwardFill size={20} />
-                  </button>
-                </div>
-
-                {/* Headphone Audio Output Button */}
-                <button className="text-white/60 hover:text-white transition-colors">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                ) : (
+                  <svg width="26" height="30" viewBox="0 0 24 28" fill="currentColor">
+                    <path d="M3 3.2c0-1.45 1.56-2.36 2.82-1.64l15.4 9.03a1.9 1.9 0 0 1 0 3.28l-15.4 9.03C4.56 23.62 3 22.71 3 21.26V3.2Z" />
                   </svg>
-                </button>
-              </div>
+                )}
+              </button>
+
+              <button
+                onClick={nextTrack}
+                className="text-white/85 hover:text-white active:scale-95 transition-all cursor-pointer"
+                title="Next Track"
+              >
+                <svg width="30" height="24" viewBox="0 0 32 24" fill="currentColor">
+                  <path d="M2 4.2c0-.9.98-1.45 1.75-.98l11.65 7.38a1.65 1.65 0 0 1 0 2.8L3.75 20.78C2.98 21.25 2 20.7 2 19.8V4.2Z" />
+                  <path d="M17 4.2c0-.9.98-1.45 1.75-.98l11.65 7.38a1.65 1.65 0 0 1 0 2.8l-11.65 7.38c-.77.47-1.75-.08-1.75-.98V4.2Z" />
+                </svg>
+              </button>
             </div>
           </div>
         )}
@@ -582,22 +542,15 @@ export default function LockScreen({ goNext, isLocked }) {
         <div className="flex flex-col items-center gap-2 w-full">
           <form 
             onSubmit={handleSubmitPassword}
-            className={`relative w-48 mt-1 ${isWrongPassword ? 'shake-animation' : ''}`}
+            className={`relative w-48 mt-1 rounded-full bg-gradient-to-b from-white/25 via-white/15 to-white/10 backdrop-blur-md border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] ${isWrongPassword ? 'shake-animation' : ''}`}
           >
-            <GlassSurface
-              tint={0.02}
-              radius={999}
-              blur={20}
-              chroma={0.1}
-              className="absolute inset-0 -z-10"
-            />
             <input
               ref={passwordInputRef}
               type="password"
               placeholder="Enter Password"
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
-              className="w-full h-8 bg-transparent px-4 pr-8 text-white text-[13px] placeholder-white/60 outline-none transition-all"
+              className="w-full h-8 bg-transparent px-4 pr-8 text-white text-[18px] tracking-[0.1em] placeholder:text-[13px] placeholder:tracking-normal placeholder-white/65 outline-none transition-all rounded-full"
               style={{
                 fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif",
               }}

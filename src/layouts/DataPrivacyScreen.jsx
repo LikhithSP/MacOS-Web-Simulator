@@ -1,22 +1,17 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import SetupTopBar from '../components/SetupTopBar';
 
 export default function DataPrivacyScreen({ goNext, goBack }) {
-  const savedLang = localStorage.getItem('setup_lang') || 'English';
-  const selectedCountry = localStorage.getItem('setup_country') || 'United Kingdom';
-
-  const topBarLang = savedLang.includes('French') ? 'ABC - AZERTY' :
-    selectedCountry === 'United States' ? 'U.S.' :
-      selectedCountry === 'India' ? 'ABC - India' : 'British';
-
   return (
     <div
-      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center"
-      style={{ backgroundImage: "url('/icons/hello.webp')" }}
+      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none"
+      style={{
+        backgroundImage: "url('/icons/hello.webp')",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+      }}
     >
       {/* Background Blur Overlay */}
-      <div className="absolute inset-0 backdrop-blur-[60px] bg-black/5 z-0" />
+      <div className="absolute inset-0 backdrop-blur-[60px] bg-black/10 z-0" />
 
       {/* Top Bar Indicators */}
       <SetupTopBar />
@@ -24,62 +19,74 @@ export default function DataPrivacyScreen({ goNext, goBack }) {
       {/* Main Card */}
       <div
         key="dataprivacy-screen"
-        className="w-[700px] h-[520px] bg-white rounded-2xl shadow-2xl z-10 flex flex-col px-[100px] pt-8 pb-10 relative overflow-hidden"
+        className="w-[780px] h-[590px] bg-[#fbfbfd]/95 backdrop-blur-3xl rounded-[28px] shadow-[0_24px_70px_rgba(0,0,0,0.28)] border border-white/60 z-10 flex flex-col items-center pt-16 pb-8 px-10 relative overflow-hidden"
       >
         {/* Back Button */}
         <button
           onClick={goBack}
-          className="absolute top-6 left-6 w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors bg-white text-[#0066cc] shadow-sm z-20"
+          className="absolute top-7 left-7 w-7 h-7 rounded-full flex items-center justify-center text-[#007AFF] hover:bg-black/5 active:scale-95 transition-all cursor-pointer z-20"
+          aria-label="Back"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
 
-        <div className="flex-1 flex flex-col items-start w-full mt-1">
-          {/* Data & Privacy Icon */}
-          <div className="flex justify-start mb-4 ml-[150px]">
-            <svg width="88" height="88" viewBox="0 0 64 64" fill="none">
-              <circle cx="26" cy="20" r="7.5" fill="#0066cc" />
-              <circle cx="42" cy="20" r="7.5" fill="#8bb4f0" />
-              {/* Left Person Body */}
-              <path d="M26 31C16.5 31 13 38 13 45V50C13 51.1 13.9 52 15 52H29L38 41L26 31Z" fill="#0066cc" />
-              {/* Right Person Body */}
-              <path d="M42 31C51.5 31 55 38 55 45V50C55 51.1 54.1 52 53 52H33L22 41L42 31Z" fill="#8bb4f0" />
-              {/* Handshake overlap */}
-              <path d="M25 45.5L31 38.5L34 40.5L38 45.5C36 48 31 52 31 52H23L25 45.5Z" fill="#0052a3" />
+        {/* Centered Content Block */}
+        <div className="w-[460px] flex flex-col items-start mt-1">
+          {/* Data & Privacy Icon (centered above text like macOS) */}
+          <div className="w-full flex justify-center mb-6">
+            <svg width="86" height="86" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* Right Person (lighter blue) */}
+              <circle cx="52" cy="22" r="7.5" fill="#77A7F0" />
+              <path
+                d="M52 33C60.5 33 65 39.5 65 48V56C65 57.6569 63.6569 59 62 59H49V45.5L41.5 52.5C39.6 54.3 36.6 54.2 34.8 52.3C33.1 50.5 33.2 47.6 35 45.8L44.5 36.5C46.5 34.4 49.1 33 52 33Z"
+                fill="#77A7F0"
+              />
+              {/* Left Person (darker blue) */}
+              <circle cx="28" cy="22" r="7.5" fill="#0066FF" />
+              <path
+                d="M28 33C19.5 33 15 39.5 15 48V56C15 57.6569 16.3431 59 18 59H31V45.5L39.5 53C41.2 54.5 43.8 54.3 45.3 52.6C46.8 50.9 46.6 48.3 44.9 46.8L35.5 36.5C33.5 34.4 30.9 33 28 33Z"
+                fill="#0066FF"
+              />
             </svg>
           </div>
 
-          <div className="w-full text-left mt-1">
-            <h2 className="text-[21px] font-bold text-gray-900 mb-2">Data & Privacy</h2>
+          {/* Title & Copy */}
+          <div className="w-full text-left">
+            <h2 className="text-[17px] font-bold text-[#1d1d1f] mb-1.5 tracking-[-0.02em]">
+              Data &amp; Privacy
+            </h2>
 
-            <p className="text-[15px] text-gray-500 leading-relaxed mb-3.5">
+            <p className="text-[14px] text-[#6e6e73] leading-[1.45] mb-4">
               This icon appears when an Apple feature asks to use your personal information.
             </p>
 
-            <p className="text-[15px] text-gray-500 leading-relaxed mb-3.5">
-              You won't see this with every feature since Apple collects this information only when needed to enable features, secure our services or personalise your experience.
+            <p className="text-[14px] text-[#6e6e73] leading-[1.45] mb-4">
+              You won&apos;t see this with every feature since Apple collects this information only when needed to enable features, secure our services or personalise your experience.
             </p>
 
-            <p className="text-[15px] text-gray-500 leading-relaxed mb-4">
+            <p className="text-[14px] text-[#6e6e73] leading-[1.45] mb-5">
               Apple believes privacy is a fundamental human right, so every Apple product is designed to minimise the collection and use of your data, use on-device processing whenever possible, and provide transparency and control over your information.
             </p>
 
-            <div className="flex items-center text-[#0066cc] cursor-pointer hover:underline text-[14px] font-medium">
+            <button
+              type="button"
+              className="flex items-center text-[#007AFF] cursor-pointer hover:underline text-[13px] font-medium"
+            >
               <svg className="mr-1.5" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V11H13V17ZM12 9C11.45 9 11 8.55 11 8C11 7.45 11.45 7 12 7C12.55 7 13 7.45 13 8C13 8.55 12.55 9 12 9Z"></path>
               </svg>
               Learn More...
-            </div>
+            </button>
           </div>
         </div>
 
-        {/* Bottom Section */}
-        <div className="absolute bottom-8 right-8">
+        {/* Bottom Button */}
+        <div className="absolute bottom-6 right-6">
           <button
             onClick={goNext}
-            className="px-6 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-gray-200 text-gray-800 text-[13px] font-medium transition-colors border border-black/5 shadow-sm"
+            className="px-6 py-1.5 rounded-full bg-[#E5E5EA]/90 hover:bg-[#D1D1D6] active:bg-[#C7C7CC] text-[#1d1d1f] text-[13px] font-medium transition-all select-none shadow-sm cursor-pointer"
           >
             Continue
           </button>

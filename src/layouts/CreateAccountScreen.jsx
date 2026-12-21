@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import SetupTopBar from '../components/SetupTopBar';
 
 const avatars = [
@@ -32,12 +31,6 @@ export default function CreateAccountScreen({ goNext, goBack }) {
     setAccountName(e.target.value.toLowerCase().replace(/\s+/g, ''));
   };
 
-  const savedLang = localStorage.getItem('setup_lang') || 'English';
-  const selectedCountry = localStorage.getItem('setup_country') || 'United Kingdom';
-  const topBarLang = savedLang.includes('French') ? 'ABC - AZERTY' :
-    selectedCountry === 'United States' ? 'U.S.' :
-      selectedCountry === 'India' ? 'ABC - India' : 'British';
-
   const canContinue = fullName && accountName && password && password === verify;
 
   const handleContinue = () => {
@@ -49,14 +42,12 @@ export default function CreateAccountScreen({ goNext, goBack }) {
     if (selectedAvatar.image) {
       photoUrl = selectedAvatar.image;
     } else {
-      // Convert emoji avatar to a data URL so it can be used everywhere as an image
       const canvas = document.createElement('canvas');
       canvas.width = 120;
       canvas.height = 120;
       const ctx = canvas.getContext('2d');
 
-      // Draw background
-      let bgColor = '#92e482'; // Default panda
+      let bgColor = '#92e482';
       if (selectedAvatar.id === 'cow') bgColor = '#f4ac84';
       if (selectedAvatar.id === 'chicken') bgColor = '#e49ca4';
       if (selectedAvatar.id === 'fox') bgColor = '#c4a4f4';
@@ -67,7 +58,6 @@ export default function CreateAccountScreen({ goNext, goBack }) {
       ctx.arc(60, 60, 60, 0, Math.PI * 2);
       ctx.fill();
 
-      // Draw emoji
       ctx.font = '70px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -76,10 +66,8 @@ export default function CreateAccountScreen({ goNext, goBack }) {
       photoUrl = canvas.toDataURL();
     }
 
-    // Save to local storage for LockScreen
     localStorage.setItem('lock_username', fullName);
     localStorage.setItem('lock_password', password);
-    // Don't overwrite if user already changed it out of cycle, but this is setup, so we overwrite
     localStorage.setItem('lock_profile_photo', photoUrl);
     localStorage.setItem('lock_profile_bg', selectedAvatar.color || '');
     localStorage.setItem('setup_completed', 'true');
@@ -91,134 +79,135 @@ export default function CreateAccountScreen({ goNext, goBack }) {
 
   return (
     <div
-      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center"
-      style={{ backgroundImage: "url('/icons/hello.webp')" }}
+      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none"
+      style={{
+        backgroundImage: "url('/icons/hello.webp')",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+      }}
     >
-      <div className="absolute inset-0 backdrop-blur-[60px] bg-black/5 z-0" />
+      <div className="absolute inset-0 backdrop-blur-[60px] bg-black/10 z-0" />
 
       {/* Top Bar Indicators */}
       <SetupTopBar />
 
       <div
         key="createaccount-screen"
-        className="w-[700px] h-[520px] bg-white rounded-2xl shadow-2xl z-10 flex flex-col pt-12 pb-6 relative overflow-hidden"
+        className="w-[780px] h-[590px] bg-[#fbfbfd]/95 backdrop-blur-3xl rounded-[28px] shadow-[0_24px_70px_rgba(0,0,0,0.28)] border border-white/60 z-10 flex flex-col items-center pt-16 pb-8 px-10 relative overflow-hidden"
       >
         <button
           onClick={goBack}
           disabled={isCreating}
-          className="absolute top-6 left-6 w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors bg-white text-[#0066cc] shadow-sm z-20 disabled:opacity-50"
+          className="absolute top-7 left-7 w-7 h-7 rounded-full flex items-center justify-center text-[#007AFF] hover:bg-black/5 active:scale-95 transition-all cursor-pointer z-20 disabled:opacity-50"
+          aria-label="Back"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
 
-        <div className="flex-1 flex flex-col items-center w-full overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-14 pb-4">
-          <div className="w-[480px] text-left">
-            <h2 className="text-[15px] font-bold text-gray-900 mb-1">Create a Mac Account</h2>
-            <p className="text-[15px] text-gray-500 leading-relaxed mb-6">
-              The password you create here will be used to log in to this Mac.
-            </p>
+        {/* Centered Form Column */}
+        <div className="w-[460px] text-left">
+          <h2 className="text-[17px] font-bold text-[#1d1d1f] mb-1 tracking-[-0.02em]">
+            Create a Mac Account
+          </h2>
+          <p className="text-[14px] text-[#6e6e73] leading-[1.4] mb-7">
+            The password you create here will be used to log in to this Mac.
+          </p>
 
-            {/* Avatar Selector */}
-            <div className="flex items-center gap-5 mb-5">
-              <div className="w-[50px] h-[50px] rounded-full bg-gray-200 flex items-center justify-center text-gray-400 cursor-pointer shadow-sm">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-              </div>
-
-              {avatars.map(avatar => (
-                <div
-                  key={avatar.id}
-                  onClick={() => setSelectedAvatar(avatar)}
-                  className={`w-[50px] h-[50px] rounded-full flex items-center justify-center text-2xl cursor-pointer shadow-sm transition-all overflow-hidden ${avatar.bg} ${selectedAvatar.id === avatar.id ? 'ring-[3px] ring-[#0066cc] ring-offset-2' : ''}`}
-                >
-                  {avatar.image ? (
-                    <img src={avatar.image} alt={avatar.id} className="w-9 h-9 object-contain" />
-                  ) : (
-                    avatar.emoji
-                  )}
-                </div>
-              ))}
+          {/* Avatar Selector */}
+          <div className="flex items-center gap-5 mb-6">
+            <div className="w-[52px] h-[52px] rounded-full bg-[#a8a8ad] flex items-center justify-center text-[#3a3a3c] cursor-pointer shrink-0">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
             </div>
 
-            {/* Form Fields */}
-            <div className="flex flex-col gap-[10px] w-full mt-2">
-              <div>
-                <input
-                  type="text"
-                  placeholder="Full Name"
-                  value={fullName}
-                  onChange={handleFullNameChange}
-                  className="w-full border border-gray-300 rounded-md px-3 py-[7px] text-[13px] focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc]"
-                />
+            {avatars.map((avatar) => (
+              <div
+                key={avatar.id}
+                onClick={() => setSelectedAvatar(avatar)}
+                className={`w-[52px] h-[52px] rounded-full flex items-center justify-center text-2xl cursor-pointer transition-all overflow-hidden shrink-0 ${avatar.bg} ${
+                  selectedAvatar.id === avatar.id ? 'ring-[3px] ring-[#007AFF] ring-offset-2 ring-offset-[#fbfbfd]' : ''
+                }`}
+              >
+                {avatar.image ? (
+                  <img src={avatar.image} alt={avatar.id} className="w-9 h-9 object-contain" />
+                ) : (
+                  avatar.emoji
+                )}
               </div>
-
-              <div>
-                <input
-                  type="text"
-                  placeholder="Account Name"
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-[7px] text-[13px] focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc]"
-                />
-                <p className="text-[11px] text-gray-500 mt-1 ml-1">This will be the name of your home folder.</p>
-              </div>
-
-              <div className="flex gap-3">
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="flex-1 border border-gray-300 rounded-md px-3 py-[7px] text-[13px] focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc]"
-                />
-                <input
-                  type="password"
-                  placeholder="Verify"
-                  value={verify}
-                  onChange={(e) => setVerify(e.target.value)}
-                  className="flex-1 border border-gray-300 rounded-md px-3 py-[7px] text-[13px] focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc]"
-                />
-              </div>
-
-              <div>
-                <input
-                  type="text"
-                  placeholder="Hint (Optional)"
-                  value={hint}
-                  onChange={(e) => setHint(e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-[7px] text-[13px] focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc]"
-                />
-              </div>
-
-              <div className="flex items-start gap-2 mt-2">
-                <input
-                  type="checkbox"
-                  id="allow-reset"
-                  checked={allowReset}
-                  onChange={(e) => setAllowReset(e.target.checked)}
-                  className="w-4 h-4 mt-[3px] shrink-0 rounded border border-gray-300 bg-white checked:bg-[#007aff] checked:border-[#007aff] focus:ring-1 focus:ring-[#007aff] outline-none appearance-none flex items-center justify-center after:content-[''] after:hidden checked:after:block after:w-1.5 after:h-2.5 after:border-r-2 after:border-b-2 after:border-white after:rotate-45 after:-mt-[2px] cursor-pointer"
-                />
-                <label htmlFor="allow-reset" className="text-[12px] text-gray-600 leading-snug">
-                  Allow computer account password to be reset with your Apple Account. You must sign in with your Apple Account in the next step to use this feature.
-                </label>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <div className="h-4 w-full flex-shrink-0"></div>
+          {/* Form Fields */}
+          <div className="flex flex-col gap-[9px] w-full">
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={fullName}
+              onChange={handleFullNameChange}
+              className="w-full bg-white/70 border border-black/[0.06] rounded-[8px] px-3 py-[5px] text-[13px] text-[#1d1d1f] placeholder:text-[#b0b0b5] shadow-[inset_0_1px_1px_rgba(0,0,0,0.02)] focus:outline-none focus:bg-white focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+            />
+
+            <div>
+              <input
+                type="text"
+                placeholder="Account Name"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                className="w-full bg-white/70 border border-black/[0.06] rounded-[8px] px-3 py-[5px] text-[13px] text-[#1d1d1f] placeholder:text-[#b0b0b5] shadow-[inset_0_1px_1px_rgba(0,0,0,0.02)] focus:outline-none focus:bg-white focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+              />
+              <p className="text-[11px] text-[#86868b] mt-1">This will be the name of your home folder.</p>
+            </div>
+
+            <div className="flex gap-2.5 mt-1">
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="flex-1 bg-white/70 border border-black/[0.06] rounded-[8px] px-3 py-[5px] text-[13px] text-[#1d1d1f] placeholder:text-[#b0b0b5] shadow-[inset_0_1px_1px_rgba(0,0,0,0.02)] focus:outline-none focus:bg-white focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+              />
+              <input
+                type="password"
+                placeholder="Verify"
+                value={verify}
+                onChange={(e) => setVerify(e.target.value)}
+                className="flex-1 bg-white/70 border border-black/[0.06] rounded-[8px] px-3 py-[5px] text-[13px] text-[#1d1d1f] placeholder:text-[#b0b0b5] shadow-[inset_0_1px_1px_rgba(0,0,0,0.02)] focus:outline-none focus:bg-white focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+              />
+            </div>
+
+            <input
+              type="text"
+              placeholder="Hint (Optional)"
+              value={hint}
+              onChange={(e) => setHint(e.target.value)}
+              className="w-full bg-white/70 border border-black/[0.06] rounded-[8px] px-3 py-[5px] text-[13px] text-[#1d1d1f] placeholder:text-[#b0b0b5] shadow-[inset_0_1px_1px_rgba(0,0,0,0.02)] focus:outline-none focus:bg-white focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+            />
+
+            <label htmlFor="allow-reset" className="flex items-start gap-2.5 mt-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="allow-reset"
+                checked={allowReset}
+                onChange={(e) => setAllowReset(e.target.checked)}
+                className="w-3.5 h-3.5 mt-[2px] shrink-0 rounded-[3px] accent-[#007AFF] cursor-pointer"
+              />
+              <span className="text-[12px] text-[#3a3a3c] leading-[1.35]">
+                Allow computer account password to be reset with your Apple Account. You must sign in with your Apple Account in the next step to use this feature.
+              </span>
+            </label>
+          </div>
         </div>
 
         {/* Bottom Section */}
-        <div className="w-full flex justify-between items-end mt-2 px-8 z-10 pt-2">
-          <div className="flex items-center text-[12px] text-gray-500 h-[32px] ml-4">
+        <div className="absolute bottom-6 left-6 right-6 flex justify-between items-center z-10">
+          <div className="flex items-center text-[12.5px] text-[#86868b] h-[30px]">
             {isCreating && (
               <>
-                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <svg className="animate-spin mr-2 h-4 w-4 text-[#86868b]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
                 Creating account...
@@ -229,7 +218,11 @@ export default function CreateAccountScreen({ goNext, goBack }) {
           <button
             onClick={handleContinue}
             disabled={!canContinue || isCreating}
-            className={`${(!canContinue || isCreating) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-200'} px-6 py-[6px] rounded-full bg-[#f0f0f0] text-gray-800 text-[13px] font-medium transition-colors mb-0.5 shadow-sm`}
+            className={`px-6 py-1.5 rounded-full text-[13px] font-medium transition-all select-none shadow-sm ${
+              !canContinue || isCreating
+                ? 'bg-[#E5E5EA]/70 text-[#8e8e93] cursor-default'
+                : 'bg-[#E5E5EA]/90 hover:bg-[#D1D1D6] active:bg-[#C7C7CC] text-[#1d1d1f] cursor-pointer'
+            }`}
           >
             Continue
           </button>

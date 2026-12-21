@@ -70,8 +70,8 @@ export default function ControlCenter() {
               <FiWifi size={18} strokeWidth={2.5} />
             </div>
             <div className="flex flex-col leading-tight overflow-hidden">
-              <span className="font-bold text-[12px] tracking-wide">Wi-Fi</span>
-              <span className="text-[10px] text-white/50 truncate w-[75px]">{wifiOn ? 'Home' : 'Off'}</span>
+              <span className="font-bold text-[14px] tracking-wide">Wi-Fi</span>
+              <span className="text-[12px] text-white/70 truncate w-[80px]">{wifiOn ? 'Home' : 'Off'}</span>
             </div>
           </div>
 
@@ -143,8 +143,8 @@ export default function ControlCenter() {
               <FiMoon size={18} fill="currentColor" stroke="none" />
             </div>
             <div className="flex flex-col leading-tight overflow-hidden">
-              <span className="font-bold text-[12px] tracking-wide">Focus</span>
-              <span className="text-[10px] text-white/50 truncate w-[75px]">{focusOn ? 'On' : 'Off'}</span>
+              <span className="font-bold text-[14px] tracking-wide">Focus</span>
+              <span className="text-[12px] text-white/70 truncate w-[80px]">{focusOn ? 'On' : 'Off'}</span>
             </div>
           </div>
         </div>
@@ -167,8 +167,8 @@ export default function ControlCenter() {
                 className="w-[42px] h-[42px] rounded-[12px] object-cover shadow-md border border-white/10 shrink-0" 
               />
               <div className="flex flex-col leading-tight min-w-0 w-full mt-1">
-                <span className="font-semibold text-[11.5px] text-white/95 truncate tracking-wide block w-full" title={currentTrack.title}>{currentTrack.title}</span>
-                <span className="text-[9.5px] text-white/50 truncate tracking-normal mt-0.5 block w-full">{currentTrack.artist}</span>
+                <span className="font-semibold text-[14px] text-white/95 truncate tracking-wide block w-full" title={currentTrack.title}>{currentTrack.title}</span>
+                <span className="text-[11.5px] text-white/70 truncate tracking-normal mt-0.5 block w-full">{currentTrack.artist}</span>
               </div>
             </div>
             {/* Playback Controls */}

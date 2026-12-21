@@ -333,17 +333,13 @@ export default function Dock() {
 
   return (
     <div
-      className="motion-smooth absolute bottom-1 left-1/2 -translate-x-1/2 flex items-end px-1 sm:px-1.5 py-1 rounded-2xl h-[48px] sm:h-[56px] max-w-[calc(100vw-12px)] overflow-x-auto overflow-y-visible dock-scrollbar transition-all duration-200 z-[99999]"
+      className={`motion-smooth absolute bottom-1 left-1/2 -translate-x-1/2 flex items-end px-1 sm:px-1.5 py-1 rounded-2xl h-[48px] sm:h-[56px] max-w-[calc(100vw-12px)] overflow-x-auto overflow-y-visible dock-scrollbar transition-all duration-200 z-[99999] backdrop-blur-[4px] border shadow-[0_10px_30px_rgba(0,0,0,0.18)] ${
+        isDarkMode
+          ? "bg-black/15 border-white/15"
+          : "bg-white/10 border-white/25"
+      }`}
       onMouseLeave={handleMouseLeave}
     >
-      <GlassSurface
-        tint={isDarkMode ? 0.05 : 0.02}
-        radius={16}
-        blur={20}
-        chroma={0.1}
-        specular={false}
-        className="absolute inset-0 -z-10"
-      />
       <div className="flex items-end gap-0.5 sm:gap-1 px-1 min-w-max h-full">
         {apps.map((app, index) => {
           if (app.divider)
@@ -467,22 +463,17 @@ export default function Dock() {
               )}
               
               <div
-                className="
-                  rounded-xl
-                  flex items-center justify-center
-                  overflow-hidden
-                "
+                className="flex items-center justify-center"
                 style={{
                   width: `${iconSize}px`,
                   height: `${iconSize}px`,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
                   transition: "all 0.15s cubic-bezier(0.4, 0, 0.2, 1)"
                 }}
               >
                 <img
                   src={app.icon}
                   alt={app.label}
-                  className="w-full h-full object-cover rounded-xl"
+                  className="w-full h-full object-contain"
                   draggable={false}
                 />
               </div>

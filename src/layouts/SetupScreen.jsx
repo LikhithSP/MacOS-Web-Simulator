@@ -3,30 +3,57 @@ import { motion } from "framer-motion";
 
 export default function SetupScreen({ goNext, onSkip }) {
   const languages = [
-    "English",
-    "Español (EE. UU.)",
-    "Español (Latinoamérica)",
-    "Español",
-    "English (Australia)",
-    "English (Canada)",
-    "English (India)",
-    "English (Philippines)",
     "English (UK)",
+    "English",
     "Français",
     "Deutsch",
+    "Español",
+    "English (Australia)",
+    "English (India)",
     "简体中文",
     "繁體中文",
     "繁體中文 (香港)",
     "日本語",
+    "Español (EE. UU.)",
+    "Español (Latinoamérica)",
+    "English (Canada)",
+    "English (Philippines)",
     "Italiano",
     "Nederlands",
     "Português (Brasil)",
     "Português (Portugal)",
     "Русский",
-    "한국어"
+    "한국어",
+    "العربية",
+    "हिन्दी",
+    "Türkçe",
+    "Polski",
+    "Svenska",
+    "Dansk",
+    "Norsk bokmål",
+    "Suomi",
+    "Ελληνικά",
+    "Čeština",
+    "Magyar",
+    "Română",
+    "Українська",
+    "Tiếng Việt",
+    "ไทย",
+    "Bahasa Indonesia",
+    "Bahasa Melayu",
+    "עברית",
+    "Català",
+    "Hrvatski",
+    "Slovenčina",
+    "Slovenščina",
+    "Български",
+    "Lietuvių",
+    "Latviešu",
+    "Eesti",
+    "Íslenska"
   ];
   
-  const [selectedLanguage, setSelectedLanguage] = useState("English");
+  const [selectedLanguage, setSelectedLanguage] = useState("English (UK)");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleNext = () => {
@@ -39,8 +66,11 @@ export default function SetupScreen({ goNext, onSkip }) {
 
   return (
     <div 
-      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Text','SF_Pro_Display','Segoe_UI',Helvetica,Arial,sans-serif]"
-      style={{ backgroundImage: "url('/icons/hello.webp')" }}
+      className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden bg-cover bg-center select-none"
+      style={{
+        backgroundImage: "url('/icons/hello.webp')",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+      }}
     >
       {/* Background Blur Overlay */}
       <div className="absolute inset-0 backdrop-blur-[60px] bg-black/10 z-0" />
@@ -141,12 +171,17 @@ export default function SetupScreen({ goNext, onSkip }) {
           </div>
 
           {/* Title */}
-          <h2 className="text-[26px] font-semibold text-[#1d1d1f] mb-4 tracking-[-0.015em]">
+          <h2
+            className="text-[26px] font-bold text-[#1d1d1f] mb-4 tracking-[-0.02em]"
+            style={{
+              fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif",
+            }}
+          >
             Language
           </h2>
 
-          {/* Language List Box without scrollbar */}
-          <div className="w-[330px] h-[310px] bg-white rounded-none border border-[#d2d2d7]/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-0">
+          {/* Language List Box with macOS scrollbar */}
+          <div className="w-[330px] h-[310px] bg-white rounded-none border border-[#d2d2d7]/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] overflow-y-scroll scrollbar-thin py-0">
             {languages.map((lang, idx) => {
               const isSelected = selectedLanguage === lang;
               return (
